@@ -1,0 +1,3612 @@
+{
+ "generated_from": "extracted/specs/castle_interactions.json (scene interactables, controller fields, NPCs, spawn points, trigger zones); initiallyInactive lists objects inactive at scene start that the export does not flag (WaitingRoom2 BedroomDoor_Open, LockedDoor_Open, SideRoomContents hidden by ExecuteOnStart)",
+ "game_controller": {
+  "_startSceneName": "Castle_City",
+  "_startEntryPoint": "",
+  "asset": "Resources/castlequest/prefabs/GameController.prefab"
+ },
+ "scenes": {
+  "Castle_City": {
+   "controller": "Scoutible.Game.CastleQuest.SceneControllers.Controller_Castle_City",
+   "fields": {
+    "_input": "WorldController",
+    "_camera": "WorldController",
+    "_overlayCamera": "Main Camera/OverlayCamera",
+    "_playerCharacter": "Scene/Dynamic/Castle_PlayerCharacterWorld",
+    "_questPathDisplay": "WorldController/PathFollowEffect",
+    "introPopup": "Modal_KingQuest",
+    "introPopup2": "Onboarding/Message1",
+    "introPopup3": "Onboarding/Message2",
+    "introPopupDimmer": "Onboarding/HolderOfTheDimmer",
+    "girlWarningInteraction": "Scene/Dynamic/Interactions/Talk_LittleGirl_Warning",
+    "guardBeginInteraction": "Scene/Dynamic/Interactions/Talk_CastleGuard_NoEntry",
+    "guardCompleteInteraction": "Scene/Dynamic/Interactions/Talk_CastleGuard_Entry",
+    "librarianInteraction": "Scene/Dynamic/NPCs/NPC_LibraryPatron1/TalkInteraction",
+    "barDoorInteraction": "Scene/Dynamic/Interactions/Portal_Pub",
+    "librarian": "Scene/Dynamic/NPCs/NPC_LibraryPatron1",
+    "child": "Scene/Dynamic/NPCs/NPC_Child",
+    "childIntroEndpoint": "Scene/Dynamic/NavPoint_Child_Intro",
+    "playerIntroEndpoint": "Scene/Dynamic/NavPoint_Player_Intro ",
+    "guardLocation": "Scene/Dynamic/NavPoint_CastleGuard",
+    "cameraAnim": "Main Camera",
+    "sceneAnim": "Scene",
+    "movementTutorial": "Tutorial_Tap",
+    "introMusicLayer": "Scene/IntroMusic",
+    "investigateTutorial": "Tutorial_Investigate",
+    "investigateTutorialInteraction": "Scene/Dynamic/Interactions/InvestigateIndicator_Carts",
+    "investigateTutorialTrigger": "Scene/Dynamic/FixedCameraZones/FixedCameraZone_InvestigateTutorial",
+    "talkTutorial": "Tutorial_Talk",
+    "talkTutorialInteraction": "Scene/Dynamic/Interactions/Talk_CastleGuard_NoEntry",
+    "talkTutorialTrigger": "Scene/Dynamic/Trigger_GuardTutorial"
+   },
+   "interactables": [
+    {
+     "kind": "LookInteraction",
+     "id": "Scene/Dynamic/Interactions/InvestigateIndicator_Blood",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 1,
+     "objectID": "CastleCity_Blood",
+     "bark": {
+      "title": "CastleCity_Blood",
+      "order": "Sequential"
+     },
+     "events": {},
+     "transform": {
+      "position": [
+       7.35,
+       23.75,
+       35.04
+      ],
+      "euler": [
+       0,
+       -21.87,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "kind": "LookInteraction",
+     "id": "Scene/Dynamic/Interactions/InvestigateIndicator_Carts",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 1,
+     "objectID": "CastleCity_Carts",
+     "bark": {
+      "title": "CastleCity_Carts",
+      "order": "Sequential"
+     },
+     "events": {},
+     "transform": {
+      "position": [
+       20.71,
+       24.062,
+       31.578
+      ],
+      "euler": [
+       0,
+       -121.97,
+       90
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "kind": "LookInteraction",
+     "id": "Scene/Dynamic/Interactions/InvestigateIndicator_CastleDoor",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 1,
+     "objectID": "CastleCity_CastleDoor",
+     "bark": {
+      "title": "CastleCity_CastleDoor",
+      "order": "Sequential"
+     },
+     "events": {},
+     "transform": {
+      "position": [
+       61.98,
+       30.4,
+       40.81
+      ],
+      "euler": [
+       0,
+       -40.49,
+       90
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "kind": "LookInteraction",
+     "id": "Scene/Dynamic/Interactions/InvestigateIndicator_Library",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 1,
+     "objectID": "CastleCity_Library",
+     "bark": {
+      "title": "CastleCity_Library",
+      "order": "Sequential"
+     },
+     "events": {},
+     "transform": {
+      "position": [
+       14.77,
+       27.86,
+       38.98
+      ],
+      "euler": [
+       0,
+       -61.92,
+       90
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "kind": "LookInteraction",
+     "id": "Scene/Dynamic/Interactions/InvestigateIndicator_Pub",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 1,
+     "objectID": "CastleCity_Pub",
+     "bark": {
+      "title": "CastleCity_Pub",
+      "order": "Sequential"
+     },
+     "events": {},
+     "transform": {
+      "position": [
+       25.21,
+       24.06,
+       37.236
+      ],
+      "euler": [
+       0,
+       0,
+       90
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "kind": "SceneChangeInteraction",
+     "id": "Scene/Dynamic/Interactions/Portal_Pub",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 0.5,
+     "sceneChange": {
+      "sceneName": "Castle_Bar",
+      "entryPointName": ""
+     },
+     "events": {},
+     "transform": {
+      "position": [
+       25.426,
+       24.686,
+       37.472
+      ],
+      "euler": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "kind": "TalkInteraction",
+     "id": "Scene/Dynamic/Interactions/Talk_CastleGuard_Entry",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 0.75,
+     "npc": {
+      "id": "Scene/Dynamic/NPCs/NPC_CastleGuard",
+      "actorName": "NPC_CastleGuard"
+     },
+     "conversation": "CastleGuard_Entry",
+     "events": {},
+     "transform": {
+      "position": [
+       61.01,
+       30.526,
+       39.75
+      ],
+      "euler": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "kind": "TalkInteraction",
+     "id": "Scene/Dynamic/Interactions/Talk_CastleGuard_NoEntry",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 0.75,
+     "npc": {
+      "id": "Scene/Dynamic/NPCs/NPC_CastleGuard",
+      "actorName": "NPC_CastleGuard"
+     },
+     "conversation": "CastleGuard_NoEntry",
+     "events": {},
+     "transform": {
+      "position": [
+       61.01,
+       30.526,
+       39.75
+      ],
+      "euler": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "kind": "TalkInteraction",
+     "id": "Scene/Dynamic/Interactions/Talk_LittleGirl_Warning",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 2,
+     "npc": {
+      "id": "Scene/Dynamic/NPCs/NPC_Child",
+      "actorName": "NPC_Child"
+     },
+     "conversation": "LittleGirl_Warning",
+     "events": {
+      "onInteract": [
+       {
+        "target": "Scene/Dynamic/Interactions/Talk_LittleGirl_Warning",
+        "targetType": "GameObject",
+        "method": "SetActive",
+        "argument": false
+       }
+      ]
+     },
+     "transform": {
+      "position": [
+       -0.36,
+       24,
+       21.44
+      ],
+      "euler": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "kind": "TalkInteraction",
+     "id": "Scene/Dynamic/NPCs/NPC_LibraryPatron1/TalkInteraction",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 2,
+     "npc": {
+      "id": "Scene/Dynamic/NPCs/NPC_LibraryPatron1",
+      "actorName": "NPC_LibraryPatron1"
+     },
+     "conversation": "LibraryPatron_LibraryClosed",
+     "events": {},
+     "transform": {
+      "position": [
+       15.45,
+       24.255,
+       38.9
+      ],
+      "euler": [
+       0,
+       134.14,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   ],
+   "npcs": [
+    {
+     "actorName": "NPC_CastleGuard",
+     "id": "Scene/Dynamic/NPCs/NPC_CastleGuard",
+     "activeByDefault": true,
+     "transform": {
+      "position": [
+       61.09,
+       30.488,
+       39.826
+      ],
+      "euler": [
+       0,
+       47.4,
+       0
+      ],
+      "scale": [
+       1.1,
+       1.1,
+       1.1
+      ]
+     }
+    },
+    {
+     "actorName": "NPC_Child",
+     "id": "Scene/Dynamic/NPCs/NPC_Child",
+     "activeByDefault": true,
+     "transform": {
+      "position": [
+       24.12,
+       19.14,
+       15.45
+      ],
+      "euler": [
+       0,
+       -30.42,
+       0
+      ],
+      "scale": [
+       1.1,
+       1.1,
+       1.1
+      ]
+     }
+    },
+    {
+     "actorName": "NPC_LibraryPatron1",
+     "id": "Scene/Dynamic/NPCs/NPC_LibraryPatron1",
+     "activeByDefault": true,
+     "transform": {
+      "position": [
+       15.45,
+       24.255,
+       38.9
+      ],
+      "euler": [
+       0,
+       134.14,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   ],
+   "player": {
+    "id": "Scene/Dynamic/Castle_PlayerCharacterWorld",
+    "transform": {
+     "position": [
+      12.92,
+      24.122,
+      31.02
+     ],
+     "euler": [
+      0,
+      -87.57,
+      0
+     ],
+     "scale": [
+      1.35,
+      1.35,
+      1.35
+     ]
+    }
+   },
+   "spawnPoints": [
+    {
+     "name": "<default player placement>",
+     "id": "Scene/Dynamic/Castle_PlayerCharacterWorld",
+     "tag": "Player",
+     "activeByDefault": true,
+     "transform": {
+      "position": [
+       12.92,
+       24.122,
+       31.02
+      ],
+      "euler": [
+       0,
+       -87.57,
+       0
+      ],
+      "scale": [
+       1.35,
+       1.35,
+       1.35
+      ]
+     }
+    },
+    {
+     "name": "NavPoint_Player_Intro ",
+     "id": "Scene/Dynamic/NavPoint_Player_Intro ",
+     "tag": "EntryPoint",
+     "activeByDefault": true,
+     "transform": {
+      "position": [
+       -0.68,
+       23.979,
+       27.97
+      ],
+      "euler": [
+       0,
+       -8.56,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "name": "EntryPoint_Bar",
+     "id": "Scene/Dynamic/EntryPoint_Bar",
+     "tag": "EntryPoint",
+     "activeByDefault": true,
+     "transform": {
+      "position": [
+       25.288,
+       24.686,
+       38.02
+      ],
+      "euler": [
+       0,
+       -180,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "name": "NavPoint_Child_Intro",
+     "id": "Scene/Dynamic/NavPoint_Child_Intro",
+     "tag": "EntryPoint",
+     "activeByDefault": true,
+     "transform": {
+      "position": [
+       -1.99,
+       23.979,
+       27.24
+      ],
+      "euler": [
+       0,
+       -31.78,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "name": "NavPoint_CastleGuard",
+     "id": "Scene/Dynamic/NavPoint_CastleGuard",
+     "tag": "Untagged",
+     "activeByDefault": true,
+     "transform": {
+      "position": [
+       60.27,
+       30.488,
+       39.09
+      ],
+      "euler": [
+       0,
+       -130,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   ],
+   "triggerZones": [
+    {
+     "id": "Scene/Dynamic/FixedCameraZones/FixedCameraZone_CityArea2",
+     "activeByDefault": false,
+     "onEnter": [],
+     "onExit": [
+      {
+       "target": "WorldController",
+       "targetType": "WorldCamera",
+       "method": "set_horizontalAngle",
+       "argument": 0
+      }
+     ],
+     "transform": {
+      "position": [
+       25.2,
+       24.44,
+       31.98
+      ],
+      "euler": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "id": "Scene/Dynamic/FixedCameraZones/FixedCameraZone_Guard",
+     "activeByDefault": true,
+     "onEnter": [],
+     "onExit": [
+      {
+       "target": "WorldController",
+       "targetType": "WorldCamera",
+       "method": "set_horizontalAngle",
+       "argument": -40
+      }
+     ],
+     "transform": {
+      "position": [
+       58.85,
+       30.67,
+       37.8
+      ],
+      "euler": [
+       0,
+       -38.99,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "id": "Scene/Dynamic/FixedCameraZones/FixedCameraZone_InvestigateTutorial",
+     "activeByDefault": true,
+     "onEnter": [],
+     "onExit": [],
+     "transform": {
+      "position": [
+       22.01,
+       24.89,
+       30.69
+      ],
+      "euler": [
+       0,
+       -23.02,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "id": "Scene/Dynamic/FixedCameraZones/FixedCameraZone_Intro",
+     "activeByDefault": true,
+     "onEnter": [],
+     "onExit": [
+      {
+       "target": "WorldController",
+       "targetType": "WorldCamera",
+       "method": "set_horizontalAngle",
+       "argument": 90
+      },
+      {
+       "target": "Scene/Dynamic/Navigation/NavMeshObstacles/StairsBlocker",
+       "targetType": "GameObject",
+       "method": "SetActive",
+       "argument": true
+      }
+     ],
+     "transform": {
+      "position": [
+       -1.95,
+       24.44,
+       31.08
+      ],
+      "euler": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "id": "Scene/Dynamic/FixedCameraZones/FixedCameraZone_CityArea1",
+     "activeByDefault": true,
+     "onEnter": [],
+     "onExit": [
+      {
+       "target": "WorldController",
+       "targetType": "WorldCamera",
+       "method": "set_horizontalAngle",
+       "argument": 60
+      },
+      {
+       "target": "Scene/Dynamic/FixedCameraZones/FixedCameraZone_CityArea1",
+       "targetType": "GameObject",
+       "method": "SetActive",
+       "argument": false
+      }
+     ],
+     "transform": {
+      "position": [
+       5.52,
+       24.44,
+       31.04
+      ],
+      "euler": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "id": "Scene/Dynamic/FixedCameraZones/FixedCameraZone_Library",
+     "activeByDefault": true,
+     "onEnter": [],
+     "onExit": [
+      {
+       "target": "WorldController",
+       "targetType": "WorldCamera",
+       "method": "set_horizontalAngle",
+       "argument": 40
+      }
+     ],
+     "transform": {
+      "position": [
+       11.01,
+       24.89,
+       38.79
+      ],
+      "euler": [
+       0,
+       -15.7,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "id": "Scene/Dynamic/Trigger_GuardTutorial",
+     "activeByDefault": true,
+     "onEnter": [],
+     "onExit": [],
+     "transform": {
+      "position": [
+       59.25,
+       30.67,
+       38.12
+      ],
+      "euler": [
+       0,
+       -38.99,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "id": "Scene/Dynamic/FixedCameraZones/FixedCameraZone_Pub",
+     "activeByDefault": true,
+     "onEnter": [],
+     "onExit": [],
+     "transform": {
+      "position": [
+       25.21,
+       24.89,
+       37.58
+      ],
+      "euler": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   ],
+   "uiButtons": [
+    {
+     "id": "Modal_KingQuest/Holder/Modal/Button",
+     "logs": null
+    },
+    {
+     "id": "Onboarding/Message1/Button",
+     "logs": null
+    },
+    {
+     "id": "Onboarding/Message2/Button",
+     "logs": null
+    },
+    {
+     "id": "Tutorial_Investigate/Dimmer",
+     "logs": null
+    },
+    {
+     "id": "Tutorial_Talk/Dimmer",
+     "logs": null
+    },
+    {
+     "id": "Tutorial_Tap/Dimmer",
+     "logs": null
+    }
+   ],
+   "initiallyInactive": []
+  },
+  "Castle_Bar": {
+   "controller": "Scoutible.Game.CastleQuest.SceneControllers.Controller_Castle_Bar",
+   "fields": {
+    "_input": "Castle_Bar/WorldController",
+    "_camera": "Castle_Bar/WorldController",
+    "_overlayCamera": "Castle_Bar/Main Camera/OverlayCamera",
+    "_playerCharacter": "Castle_Bar/Castle_PlayerCharacterWorld",
+    "_questPathDisplay": "Castle_Bar/WorldController/PathFollowEffect",
+    "barGuardInteraction": "Castle_Bar/Building_Pub/DoorInteractionFake",
+    "doorInteraction": "Castle_Bar/Building_Pub/DoorInteractionReal",
+    "playerDrinkItem": "Castle_Bar/Castle_PlayerCharacterWorld/Avatar_Female/HumanoidSkeleton/Hip/Spine/Chest/Shoulder.R/Arm.R/Forearm.R/Hand.R/PlayerMug",
+    "cornerGuyInteraction": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron9/TalkInteraction",
+    "bartender": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron7",
+    "talkInteractions": [
+     "Castle_Bar/Building_Pub/NPC/NPC_BarPatron1/TalkInteraction",
+     "Castle_Bar/Building_Pub/NPC/NPC_BarPatron2/TalkInteraction",
+     "Castle_Bar/Building_Pub/NPC/NPC_BarPatron3/TalkInteraction",
+     "Castle_Bar/Building_Pub/NPC/NPC_BarPatron4/TalkInteraction",
+     "Castle_Bar/Building_Pub/NPC/NPC_BarPatron5/TalkInteraction",
+     "Castle_Bar/Building_Pub/NPC/NPC_BarPatron6/TalkInteraction",
+     "Castle_Bar/Building_Pub/NPC/NPC_BarPatron8/TalkInteraction",
+     "Castle_Bar/Building_Pub/NPC/NPC_BarPatron10/TalkInteraction"
+    ]
+   },
+   "interactables": [
+    {
+     "kind": "TalkInteraction",
+     "id": "Castle_Bar/Building_Pub/DoorInteractionFake",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 1,
+     "npc": {
+      "id": "Castle_Bar/Building_Pub/NPC/NPC_BarGuard",
+      "actorName": "NPC_BarGuard"
+     },
+     "conversation": "BarGuard_BuyYourDrink",
+     "events": {},
+     "transform": {
+      "position": [
+       -0.15,
+       0.41,
+       -5.62
+      ],
+      "euler": [
+       0,
+       -179.88,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "kind": "SceneChangeInteraction",
+     "id": "Castle_Bar/Building_Pub/DoorInteractionReal",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 1,
+     "sceneChange": {
+      "sceneName": "Castle_City",
+      "entryPointName": "EntryPoint_Bar"
+     },
+     "events": {},
+     "transform": {
+      "position": [
+       -0.15,
+       0.41,
+       -5.62
+      ],
+      "euler": [
+       0,
+       -179.88,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "kind": "TalkInteraction",
+     "id": "Castle_Bar/Building_Pub/NPC/NPC_BarGuard/TalkInteraction (1)",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 2,
+     "npc": {
+      "id": "Castle_Bar/Building_Pub/NPC/NPC_BarGuard",
+      "actorName": "NPC_BarGuard"
+     },
+     "conversation": "BarGuard",
+     "events": {
+      "onInteract": [
+       {
+        "target": "Castle_Bar/Building_Pub/NPC/NPC_BarGuard/TalkInteraction (1)",
+        "targetType": "GameObject",
+        "method": "SetActive",
+        "argument": false
+       }
+      ]
+     },
+     "transform": {
+      "position": [
+       4.645,
+       -0.156,
+       -3.682
+      ],
+      "euler": [
+       -0.09,
+       -110.57,
+       0.53
+      ],
+      "scale": [
+       1.33,
+       1.33,
+       1.33
+      ]
+     }
+    },
+    {
+     "kind": "TalkInteraction",
+     "id": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron1/TalkInteraction",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 2,
+     "npc": {
+      "id": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron1",
+      "actorName": "NPC_BarPatron1"
+     },
+     "conversation": "BarTalk",
+     "events": {
+      "onInteract": [
+       {
+        "target": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron1/TalkInteraction",
+        "targetType": "GameObject",
+        "method": "SetActive",
+        "argument": false
+       }
+      ]
+     },
+     "transform": {
+      "position": [
+       -3.153,
+       -0.393,
+       2.901
+      ],
+      "euler": [
+       0,
+       -170.8,
+       0
+      ],
+      "scale": [
+       1.33,
+       1.33,
+       1.33
+      ]
+     }
+    },
+    {
+     "kind": "TalkInteraction",
+     "id": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron10/TalkInteraction",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 2,
+     "npc": {
+      "id": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron10",
+      "actorName": "NPC_BarPatron10"
+     },
+     "conversation": "BarTalk",
+     "events": {
+      "onInteract": [
+       {
+        "target": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron10/TalkInteraction",
+        "targetType": "GameObject",
+        "method": "SetActive",
+        "argument": false
+       }
+      ]
+     },
+     "transform": {
+      "position": [
+       5.339,
+       -0.341,
+       7.813
+      ],
+      "euler": [
+       0,
+       -109.82,
+       0
+      ],
+      "scale": [
+       1.33,
+       1.33,
+       1.33
+      ]
+     }
+    },
+    {
+     "kind": "TalkInteraction",
+     "id": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron2/TalkInteraction",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 2,
+     "npc": {
+      "id": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron2",
+      "actorName": "NPC_BarPatron2"
+     },
+     "conversation": "BarTalk",
+     "events": {
+      "onInteract": [
+       {
+        "target": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron2/TalkInteraction",
+        "targetType": "GameObject",
+        "method": "SetActive",
+        "argument": false
+       }
+      ]
+     },
+     "transform": {
+      "position": [
+       -4.388,
+       0.12,
+       -0.178
+      ],
+      "euler": [
+       0,
+       24.23,
+       0
+      ],
+      "scale": [
+       1.33,
+       1.33,
+       1.33
+      ]
+     }
+    },
+    {
+     "kind": "TalkInteraction",
+     "id": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron3/TalkInteraction",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 2,
+     "npc": {
+      "id": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron3",
+      "actorName": "NPC_BarPatron3"
+     },
+     "conversation": "BarTalk",
+     "events": {
+      "onInteract": [
+       {
+        "target": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron3/TalkInteraction",
+        "targetType": "GameObject",
+        "method": "SetActive",
+        "argument": false
+       }
+      ]
+     },
+     "transform": {
+      "position": [
+       -2.644,
+       -0.481,
+       -0.565
+      ],
+      "euler": [
+       0,
+       -34.36,
+       0
+      ],
+      "scale": [
+       1.33,
+       1.33,
+       1.33
+      ]
+     }
+    },
+    {
+     "kind": "TalkInteraction",
+     "id": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron4/TalkInteraction",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 2,
+     "npc": {
+      "id": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron4",
+      "actorName": "NPC_BarPatron4"
+     },
+     "conversation": "BarTalk",
+     "events": {
+      "onInteract": [
+       {
+        "target": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron4/TalkInteraction",
+        "targetType": "GameObject",
+        "method": "SetActive",
+        "argument": false
+       }
+      ]
+     },
+     "transform": {
+      "position": [
+       -4.017,
+       -0.537,
+       2.939
+      ],
+      "euler": [
+       0,
+       178.14,
+       0
+      ],
+      "scale": [
+       1.33,
+       1.33,
+       1.33
+      ]
+     }
+    },
+    {
+     "kind": "TalkInteraction",
+     "id": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron5/TalkInteraction",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 2,
+     "npc": {
+      "id": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron5",
+      "actorName": "NPC_BarPatron5"
+     },
+     "conversation": "BarTalk",
+     "events": {
+      "onInteract": [
+       {
+        "target": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron5/TalkInteraction",
+        "targetType": "GameObject",
+        "method": "SetActive",
+        "argument": false
+       }
+      ]
+     },
+     "transform": {
+      "position": [
+       -1.293,
+       0.09,
+       1.352
+      ],
+      "euler": [
+       0,
+       -109.82,
+       0
+      ],
+      "scale": [
+       1.33,
+       1.33,
+       1.33
+      ]
+     }
+    },
+    {
+     "kind": "TalkInteraction",
+     "id": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron6/TalkInteraction",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 2,
+     "npc": {
+      "id": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron6",
+      "actorName": "NPC_BarPatron6"
+     },
+     "conversation": "BarTalk",
+     "events": {
+      "onInteract": [
+       {
+        "target": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron6/TalkInteraction",
+        "targetType": "GameObject",
+        "method": "SetActive",
+        "argument": false
+       }
+      ]
+     },
+     "transform": {
+      "position": [
+       4.06,
+       -0.345,
+       3.417
+      ],
+      "euler": [
+       0,
+       -150,
+       0
+      ],
+      "scale": [
+       1.33,
+       1.33,
+       1.33
+      ]
+     }
+    },
+    {
+     "kind": "TalkInteraction",
+     "id": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron7/TalkInteraction (1)",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 2,
+     "npc": {
+      "id": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron7",
+      "actorName": "NPC_BarPatron10"
+     },
+     "conversation": "Bartender",
+     "events": {
+      "onInteract": [
+       {
+        "target": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron7/TalkInteraction (1)",
+        "targetType": "GameObject",
+        "method": "SetActive",
+        "argument": false
+       }
+      ]
+     },
+     "transform": {
+      "position": [
+       -3.252,
+       -0.008,
+       7.81
+      ],
+      "euler": [
+       0,
+       150.23,
+       0
+      ],
+      "scale": [
+       1.33,
+       1.33,
+       1.33
+      ]
+     }
+    },
+    {
+     "kind": "TalkInteraction",
+     "id": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron8/TalkInteraction",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 2,
+     "npc": {
+      "id": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron8",
+      "actorName": "NPC_BarPatron8"
+     },
+     "conversation": "BarTalk",
+     "events": {
+      "onInteract": [
+       {
+        "target": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron8/TalkInteraction",
+        "targetType": "GameObject",
+        "method": "SetActive",
+        "argument": false
+       }
+      ]
+     },
+     "transform": {
+      "position": [
+       3.566,
+       -0.34,
+       0.813
+      ],
+      "euler": [
+       0,
+       -30.98,
+       0
+      ],
+      "scale": [
+       1.33,
+       1.33,
+       1.33
+      ]
+     }
+    },
+    {
+     "kind": "TalkInteraction",
+     "id": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron9/TalkInteraction",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 2,
+     "npc": {
+      "id": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron9",
+      "actorName": "NPC_BarPatron9"
+     },
+     "conversation": "Bar_CornerGuy",
+     "events": {
+      "onInteract": [
+       {
+        "target": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron9/TalkInteraction",
+        "targetType": "GameObject",
+        "method": "SetActive",
+        "argument": false
+       }
+      ]
+     },
+     "transform": {
+      "position": [
+       -4.84,
+       0.12,
+       6.16
+      ],
+      "euler": [
+       0,
+       46.81,
+       0
+      ],
+      "scale": [
+       1.33,
+       1.33,
+       1.33
+      ]
+     }
+    },
+    {
+     "kind": "LookInteraction",
+     "id": "InvestigateIndicator_Fireplace",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 1,
+     "objectID": "CastleBar_Fireplace",
+     "bark": {
+      "title": "CastleBar_Fireplace",
+      "order": "Sequential"
+     },
+     "events": {},
+     "transform": {
+      "position": [
+       3.54,
+       -0.32,
+       11.73
+      ],
+      "euler": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "kind": "LookInteraction",
+     "id": "InvestigateIndicator_Stag",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 1,
+     "objectID": "CastleBar_Stag",
+     "bark": {
+      "title": "CastleBar_Stag",
+      "order": "Sequential"
+     },
+     "events": {},
+     "transform": {
+      "position": [
+       -1.87,
+       -0.85,
+       7.43
+      ],
+      "euler": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "kind": "LookInteraction",
+     "id": "InvestigateIndicator_Stairs",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 1,
+     "objectID": "CastleBar_Stairs",
+     "bark": {
+      "title": "CastleBar_Stairs",
+      "order": "Sequential"
+     },
+     "events": {},
+     "transform": {
+      "position": [
+       5.327,
+       -1.1,
+       0.041
+      ],
+      "euler": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   ],
+   "npcs": [
+    {
+     "actorName": "NPC_BarGuard",
+     "id": "Castle_Bar/Building_Pub/NPC/NPC_BarGuard",
+     "activeByDefault": true,
+     "transform": {
+      "position": [
+       5.205,
+       -0.352,
+       -3.602
+      ],
+      "euler": [
+       -0.46,
+       1.74,
+       -0.28
+      ],
+      "scale": [
+       1.33,
+       1.33,
+       1.33
+      ]
+     }
+    },
+    {
+     "actorName": "NPC_BarPatron1",
+     "id": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron1",
+     "activeByDefault": true,
+     "transform": {
+      "position": [
+       -3.153,
+       -0.393,
+       2.901
+      ],
+      "euler": [
+       0,
+       -170.8,
+       0
+      ],
+      "scale": [
+       1.33,
+       1.33,
+       1.33
+      ]
+     }
+    },
+    {
+     "actorName": "NPC_BarPatron10",
+     "id": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron10",
+     "activeByDefault": true,
+     "transform": {
+      "position": [
+       5.339,
+       -0.341,
+       7.813
+      ],
+      "euler": [
+       0,
+       -109.82,
+       0
+      ],
+      "scale": [
+       1.33,
+       1.33,
+       1.33
+      ]
+     }
+    },
+    {
+     "actorName": "NPC_BarPatron2",
+     "id": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron2",
+     "activeByDefault": true,
+     "transform": {
+      "position": [
+       -4.388,
+       0.12,
+       -0.178
+      ],
+      "euler": [
+       0,
+       24.23,
+       0
+      ],
+      "scale": [
+       1.33,
+       1.33,
+       1.33
+      ]
+     }
+    },
+    {
+     "actorName": "NPC_BarPatron3",
+     "id": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron3",
+     "activeByDefault": true,
+     "transform": {
+      "position": [
+       -2.644,
+       -0.481,
+       -0.565
+      ],
+      "euler": [
+       0,
+       -34.36,
+       0
+      ],
+      "scale": [
+       1.33,
+       1.33,
+       1.33
+      ]
+     }
+    },
+    {
+     "actorName": "NPC_BarPatron4",
+     "id": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron4",
+     "activeByDefault": true,
+     "transform": {
+      "position": [
+       -4.017,
+       -0.537,
+       2.939
+      ],
+      "euler": [
+       0,
+       178.14,
+       0
+      ],
+      "scale": [
+       1.33,
+       1.33,
+       1.33
+      ]
+     }
+    },
+    {
+     "actorName": "NPC_BarPatron5",
+     "id": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron5",
+     "activeByDefault": true,
+     "transform": {
+      "position": [
+       -1.293,
+       0.09,
+       1.352
+      ],
+      "euler": [
+       0,
+       -109.82,
+       0
+      ],
+      "scale": [
+       1.33,
+       1.33,
+       1.33
+      ]
+     }
+    },
+    {
+     "actorName": "NPC_BarPatron6",
+     "id": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron6",
+     "activeByDefault": true,
+     "transform": {
+      "position": [
+       4.06,
+       -0.345,
+       3.417
+      ],
+      "euler": [
+       0,
+       -150,
+       0
+      ],
+      "scale": [
+       1.33,
+       1.33,
+       1.33
+      ]
+     }
+    },
+    {
+     "actorName": "NPC_BarPatron10",
+     "id": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron7",
+     "activeByDefault": true,
+     "transform": {
+      "position": [
+       -3.28,
+       0.16,
+       8.29
+      ],
+      "euler": [
+       0,
+       150.23,
+       0
+      ],
+      "scale": [
+       1.33,
+       1.33,
+       1.33
+      ]
+     }
+    },
+    {
+     "actorName": "NPC_BarPatron8",
+     "id": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron8",
+     "activeByDefault": true,
+     "transform": {
+      "position": [
+       3.566,
+       -0.34,
+       0.813
+      ],
+      "euler": [
+       0,
+       -30.98,
+       0
+      ],
+      "scale": [
+       1.33,
+       1.33,
+       1.33
+      ]
+     }
+    },
+    {
+     "actorName": "NPC_BarPatron9",
+     "id": "Castle_Bar/Building_Pub/NPC/NPC_BarPatron9",
+     "activeByDefault": true,
+     "transform": {
+      "position": [
+       -4.84,
+       0.12,
+       6.16
+      ],
+      "euler": [
+       0,
+       46.81,
+       0
+      ],
+      "scale": [
+       1.33,
+       1.33,
+       1.33
+      ]
+     }
+    }
+   ],
+   "player": {
+    "id": "Castle_Bar/Castle_PlayerCharacterWorld",
+    "transform": {
+     "position": [
+      -0.12,
+      0.15,
+      -5.272
+     ],
+     "euler": [
+      0,
+      8.46,
+      0
+     ],
+     "scale": [
+      1.6,
+      1.6,
+      1.6
+     ]
+    }
+   },
+   "spawnPoints": [
+    {
+     "name": "<default player placement>",
+     "id": "Castle_Bar/Castle_PlayerCharacterWorld",
+     "tag": "Player",
+     "activeByDefault": true,
+     "transform": {
+      "position": [
+       -0.12,
+       0.15,
+       -5.272
+      ],
+      "euler": [
+       0,
+       8.46,
+       0
+      ],
+      "scale": [
+       1.6,
+       1.6,
+       1.6
+      ]
+     }
+    }
+   ],
+   "triggerZones": [
+    {
+     "id": "Castle_Bar/FixedCameraZones/FixedCameraZone_Begin",
+     "activeByDefault": true,
+     "onEnter": [],
+     "onExit": [],
+     "transform": {
+      "position": [
+       0,
+       0.4,
+       -3.93
+      ],
+      "euler": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   ],
+   "uiButtons": [],
+   "initiallyInactive": []
+  },
+  "Castle_Courtyard": {
+   "controller": "Scoutible.Game.CastleQuest.SceneControllers.Controller_Castle_Courtyard",
+   "fields": {
+    "_input": "WorldController",
+    "_camera": "WorldController",
+    "_overlayCamera": "Main Camera/Overlay Camera",
+    "_playerCharacter": "Castle_Courtyard/Castle_PlayerCharacterWorld",
+    "_questPathDisplay": "WorldController/PathFollowEffect",
+    "beggarInteraction": "Castle_Courtyard/TalkInteraction",
+    "doorInteraction": "Castle_Courtyard/DoorInteraction",
+    "guard": "Castle_Courtyard/NPC/NPC_CastleGuard",
+    "beggar": "Castle_Courtyard/NPC/NPC_CastleGuard",
+    "guardEndpoint": "Castle_Courtyard/GuardEndpoint"
+   },
+   "interactables": [
+    {
+     "kind": "SceneChangeInteraction",
+     "id": "Castle_Courtyard/DoorInteraction",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 0.5,
+     "sceneChange": {
+      "sceneName": "Castle_WaitingRoom",
+      "entryPointName": ""
+     },
+     "events": {},
+     "transform": {
+      "position": [
+       84.82,
+       2.076,
+       49.897
+      ],
+      "euler": [
+       0,
+       90,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "kind": "TalkInteraction",
+     "id": "Castle_Courtyard/TalkInteraction",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 2,
+     "npc": {
+      "id": "Castle_Courtyard/NPC/NPC_Beggar",
+      "actorName": "NPC_Beggar"
+     },
+     "conversation": "Beggar_Harass",
+     "events": {
+      "onUntarget": [
+       {
+        "target": "Castle_Courtyard/FixedCameraZones/FixedCameraZone_Beggar",
+        "targetType": "GameObject",
+        "method": "SetActive",
+        "argument": false
+       }
+      ]
+     },
+     "transform": {
+      "position": [
+       73.9,
+       0.69,
+       46.89
+      ],
+      "euler": [
+       0,
+       110.01,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   ],
+   "npcs": [
+    {
+     "actorName": "NPC_Beggar",
+     "id": "Castle_Courtyard/NPC/NPC_Beggar",
+     "activeByDefault": true,
+     "transform": {
+      "position": [
+       74.044,
+       -0.027,
+       46.953
+      ],
+      "euler": [
+       0,
+       110.01,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "actorName": "NPC_CastleGuard",
+     "id": "Castle_Courtyard/NPC/NPC_CastleGuard",
+     "activeByDefault": true,
+     "transform": {
+      "position": [
+       17.54,
+       0.01,
+       50.98
+      ],
+      "euler": [
+       0,
+       95.65,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   ],
+   "player": {
+    "id": "Castle_Courtyard/Castle_PlayerCharacterWorld",
+    "transform": {
+     "position": [
+      14.6,
+      0.03,
+      51.55
+     ],
+     "euler": [
+      0,
+      97.02,
+      0
+     ],
+     "scale": [
+      1.35,
+      1.35,
+      1.35
+     ]
+    }
+   },
+   "spawnPoints": [
+    {
+     "name": "<default player placement>",
+     "id": "Castle_Courtyard/Castle_PlayerCharacterWorld",
+     "tag": "Player",
+     "activeByDefault": true,
+     "transform": {
+      "position": [
+       14.6,
+       0.03,
+       51.55
+      ],
+      "euler": [
+       0,
+       97.02,
+       0
+      ],
+      "scale": [
+       1.35,
+       1.35,
+       1.35
+      ]
+     }
+    },
+    {
+     "name": "GuardEndpoint",
+     "id": "Castle_Courtyard/GuardEndpoint",
+     "tag": "Untagged",
+     "activeByDefault": true,
+     "transform": {
+      "position": [
+       78.51,
+       2.038,
+       52.09
+      ],
+      "euler": [
+       0,
+       90,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   ],
+   "triggerZones": [
+    {
+     "id": "Castle_Courtyard/FixedCameraZones/FixedCameraZone",
+     "activeByDefault": true,
+     "onEnter": [],
+     "onExit": [
+      {
+       "target": "WorldController",
+       "targetType": "WorldCamera",
+       "method": "set_horizontalAngle",
+       "argument": 90
+      }
+     ],
+     "transform": {
+      "position": [
+       15.45,
+       1.79,
+       51.5
+      ],
+      "euler": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "id": "Castle_Courtyard/FixedCameraZones/FixedCameraZone_Beggar",
+     "activeByDefault": true,
+     "onEnter": [],
+     "onExit": [
+      {
+       "target": "WorldController",
+       "targetType": "WorldCamera",
+       "method": "set_horizontalAngle",
+       "argument": 90
+      }
+     ],
+     "transform": {
+      "position": [
+       73.374,
+       1.42,
+       47.07
+      ],
+      "euler": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "id": "Castle_Courtyard/FixedCameraZones/FixedCameraZone (2)",
+     "activeByDefault": true,
+     "onEnter": [],
+     "onExit": [
+      {
+       "target": "WorldController",
+       "targetType": "WorldCamera",
+       "method": "set_horizontalAngle",
+       "argument": 90
+      }
+     ],
+     "transform": {
+      "position": [
+       84.26,
+       2.78,
+       49.75
+      ],
+      "euler": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   ],
+   "uiButtons": [],
+   "initiallyInactive": []
+  },
+  "Castle_WaitingRoom": {
+   "controller": "Scoutible.Game.CastleQuest.SceneControllers.Controller_Castle_WaitingRoom",
+   "fields": {
+    "_input": "WorldController",
+    "_camera": "WorldController",
+    "_overlayCamera": "Castle_WaitingRoom/Main Camera/Overlay Camera",
+    "_playerCharacter": "Castle_WaitingRoom/Castle_PlayerCharacterWorld",
+    "_questPathDisplay": "WorldController/PathFollowEffect",
+    "attendant": "Castle_WaitingRoom/NPC/NPC_Attendant",
+    "attendantFriend": "Castle_WaitingRoom/NPC/NPC_AttendantFriend",
+    "attendantCallback": "Castle_WaitingRoom/NPC/NPC_Attendant/DialogueCallbacks"
+   },
+   "interactables": [
+    {
+     "kind": "LookInteraction",
+     "id": "Castle_WaitingRoom/InvestigateIndicator",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 1,
+     "objectID": "WaitingRoom_Note",
+     "bark": {
+      "title": "WaitingRoom_Note",
+      "order": "Sequential"
+     },
+     "events": {
+      "onInteract": [
+       {
+        "target": null,
+        "targetType": null,
+        "method": "TryStartConversation",
+        "argument": null
+       }
+      ]
+     },
+     "transform": {
+      "position": [
+       -1.04,
+       1.1,
+       7
+      ],
+      "euler": [
+       0,
+       -128,
+       0
+      ],
+      "scale": [
+       1.2,
+       1.2,
+       1.2
+      ]
+     }
+    },
+    {
+     "kind": "TalkInteraction",
+     "id": "Castle_WaitingRoom/NPC/NPC_Attendant/TalkInteraction",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 2,
+     "npc": {
+      "id": "Castle_WaitingRoom/NPC/NPC_Attendant",
+      "actorName": "NPC_Attendant"
+     },
+     "conversation": "Attendant_Interruption",
+     "events": {},
+     "transform": {
+      "position": [
+       4.423,
+       -0.021,
+       0.869
+      ],
+      "euler": [
+       0,
+       121.32,
+       0
+      ],
+      "scale": [
+       1.33,
+       1.33,
+       1.33
+      ]
+     }
+    },
+    {
+     "kind": "TalkInteraction",
+     "id": "Castle_WaitingRoom/NPC/NPC_AttendantFriend/TalkInteraction",
+     "activeSelf": false,
+     "activeByDefault": false,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 2,
+     "npc": {
+      "id": null,
+      "actorName": null
+     },
+     "conversation": "Attendant_Interruption",
+     "events": {},
+     "transform": {
+      "position": [
+       5.899,
+       0,
+       0.114
+      ],
+      "euler": [
+       0,
+       -62.18,
+       0
+      ],
+      "scale": [
+       1.33,
+       1.33,
+       1.33
+      ]
+     }
+    }
+   ],
+   "npcs": [
+    {
+     "actorName": "NPC_Attendant",
+     "id": "Castle_WaitingRoom/NPC/NPC_Attendant",
+     "activeByDefault": true,
+     "transform": {
+      "position": [
+       4.61,
+       0,
+       0.89
+      ],
+      "euler": [
+       0,
+       121.32,
+       0
+      ],
+      "scale": [
+       1.33,
+       1.33,
+       1.33
+      ]
+     }
+    },
+    {
+     "actorName": "NPC_AttendantFriend",
+     "id": "Castle_WaitingRoom/NPC/NPC_AttendantFriend",
+     "activeByDefault": true,
+     "transform": {
+      "position": [
+       5.899,
+       0,
+       0.114
+      ],
+      "euler": [
+       0,
+       -62.18,
+       0
+      ],
+      "scale": [
+       1.33,
+       1.33,
+       1.33
+      ]
+     }
+    }
+   ],
+   "player": {
+    "id": "Castle_WaitingRoom/Castle_PlayerCharacterWorld",
+    "transform": {
+     "position": [
+      -3.68,
+      0,
+      0.78
+     ],
+     "euler": [
+      0,
+      89.81,
+      0
+     ],
+     "scale": [
+      1.6,
+      1.6,
+      1.6
+     ]
+    }
+   },
+   "spawnPoints": [
+    {
+     "name": "<default player placement>",
+     "id": "Castle_WaitingRoom/Castle_PlayerCharacterWorld",
+     "tag": "Player",
+     "activeByDefault": true,
+     "transform": {
+      "position": [
+       -3.68,
+       0,
+       0.78
+      ],
+      "euler": [
+       0,
+       89.81,
+       0
+      ],
+      "scale": [
+       1.6,
+       1.6,
+       1.6
+      ]
+     }
+    }
+   ],
+   "triggerZones": [
+    {
+     "id": "FixedCameraZones/FixedCameraZone_Interrupt (1)",
+     "activeByDefault": true,
+     "onEnter": [],
+     "onExit": [],
+     "transform": {
+      "position": [
+       -5.24,
+       1.23,
+       0.46
+      ],
+      "euler": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "id": "FixedCameraZones/FixedCameraZone_Interrupt",
+     "activeByDefault": false,
+     "onEnter": [],
+     "onExit": [],
+     "transform": {
+      "position": [
+       5.61,
+       1.23,
+       0.46
+      ],
+      "euler": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   ],
+   "uiButtons": [],
+   "initiallyInactive": []
+  },
+  "Castle_WaitingRoom2": {
+   "controller": "Scoutible.Game.CastleQuest.SceneControllers.Controller_Castle_WaitingRoom2",
+   "fields": {
+    "_input": "Castle_WaitingRoom2/WorldController",
+    "_camera": "Castle_WaitingRoom2/WorldController",
+    "_overlayCamera": "Castle_WaitingRoom2/Main Camera/Overlay Camera",
+    "_playerCharacter": "Castle_WaitingRoom2/Castle_PlayerCharacterWorld",
+    "_questPathDisplay": "Castle_WaitingRoom2/WorldController/PathFollowEffect",
+    "clerkStartInteraction": "Castle_WaitingRoom2/NPC/NPC_Clerk/TalkStartInteraction",
+    "clerkEndInteraction": "Castle_WaitingRoom2/NPC/NPC_Clerk/TalkEndInteraction",
+    "clerkDoorInteraction": "Castle_WaitingRoom2/Environment/Hallway/Interactables/DoorToKing",
+    "clerk": "Castle_WaitingRoom2/NPC/NPC_Clerk",
+    "vaseUnbroken": "Castle_WaitingRoom2/Environment/SideRoom/SideRoomContents/Interactables/Vase/UnbrokenVase",
+    "vaseBroken": "Castle_WaitingRoom2/Environment/SideRoom/SideRoomContents/Interactables/Vase/BrokenVase",
+    "vaseInteraction": "Castle_WaitingRoom2/Environment/SideRoom/SideRoomContents/Interactables/Vase/InvestigateIndicator"
+   },
+   "interactables": [
+    {
+     "kind": "ConversationTrigger",
+     "id": "Castle_WaitingRoom2/Environment/Hallway/Interactables/BedroomDoor/BedroomDoor_Closed/InvestigateIndicator_DoorClosed",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "conversation": "WaitingRoom_BedroomDoor",
+     "trigger": [
+      "OnUse"
+     ],
+     "once": false,
+     "conversant": "Castle_WaitingRoom2/Castle_PlayerCharacterWorld",
+     "events": {},
+     "transform": {
+      "position": [
+       -1.14,
+       -0.066,
+       -4.077
+      ],
+      "euler": [
+       0,
+       -180,
+       0
+      ],
+      "scale": [
+       1.2,
+       1.2,
+       1.2
+      ]
+     }
+    },
+    {
+     "kind": "LookInteraction",
+     "id": "Castle_WaitingRoom2/Environment/Hallway/Interactables/BedroomDoor/BedroomDoor_Closed/InvestigateIndicator_DoorClosed",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 1,
+     "objectID": "WaitingRoom_BedroomDoor",
+     "bark": null,
+     "events": {
+      "onInteract": [
+       {
+        "target": "Castle_WaitingRoom2/Environment/Hallway/Interactables/BedroomDoor/BedroomDoor_Closed/InvestigateIndicator_DoorClosed",
+        "targetType": "ConversationTrigger",
+        "method": "TryStartConversation",
+        "argument": "Castle_WaitingRoom2/Castle_PlayerCharacterWorld"
+       }
+      ]
+     },
+     "transform": {
+      "position": [
+       -1.14,
+       -0.066,
+       -4.077
+      ],
+      "euler": [
+       0,
+       -180,
+       0
+      ],
+      "scale": [
+       1.2,
+       1.2,
+       1.2
+      ]
+     }
+    },
+    {
+     "kind": "ConversationTrigger",
+     "id": "Castle_WaitingRoom2/Environment/Hallway/Interactables/BedroomDoor/BedroomDoor_Open/InvestigateIndicator_DoorOpen",
+     "activeSelf": true,
+     "activeByDefault": false,
+     "enabled": true,
+     "conversation": "WaitingRoom_BedroomDoor_Open",
+     "trigger": [
+      "OnUse"
+     ],
+     "once": false,
+     "conversant": "Castle_WaitingRoom2/Castle_PlayerCharacterWorld",
+     "events": {},
+     "transform": {
+      "position": [
+       -2.148,
+       0,
+       -3.227
+      ],
+      "euler": [
+       0,
+       152.8,
+       0
+      ],
+      "scale": [
+       1.2,
+       1.2,
+       1.2
+      ]
+     }
+    },
+    {
+     "kind": "LookInteraction",
+     "id": "Castle_WaitingRoom2/Environment/Hallway/Interactables/BedroomDoor/BedroomDoor_Open/InvestigateIndicator_DoorOpen",
+     "activeSelf": true,
+     "activeByDefault": false,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 1,
+     "objectID": "WaitingRoom_BedroomDoor_Open",
+     "bark": null,
+     "events": {
+      "onInteract": [
+       {
+        "target": "Castle_WaitingRoom2/Environment/Hallway/Interactables/BedroomDoor/BedroomDoor_Open/InvestigateIndicator_DoorOpen",
+        "targetType": "ConversationTrigger",
+        "method": "TryStartConversation",
+        "argument": "Castle_WaitingRoom2/Castle_PlayerCharacterWorld"
+       }
+      ]
+     },
+     "transform": {
+      "position": [
+       -2.148,
+       0,
+       -3.227
+      ],
+      "euler": [
+       0,
+       152.8,
+       0
+      ],
+      "scale": [
+       1.2,
+       1.2,
+       1.2
+      ]
+     }
+    },
+    {
+     "kind": "LookInteraction",
+     "id": "Castle_WaitingRoom2/Environment/Hallway/Interactables/DoorToKing",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 1,
+     "objectID": "WaitingRoom_DoorToKing",
+     "bark": {
+      "title": "WaitingRoom_DoorToKing",
+      "order": "Sequential"
+     },
+     "events": {},
+     "transform": {
+      "position": [
+       7.21,
+       -0.63,
+       0.41
+      ],
+      "euler": [
+       0,
+       -90.16,
+       0
+      ],
+      "scale": [
+       3,
+       3,
+       2
+      ]
+     }
+    },
+    {
+     "kind": "ConversationTrigger",
+     "id": "Castle_WaitingRoom2/Environment/Hallway/Interactables/LockedDoor/LockedDoor_Closed/InvestigateIndicator_DoorClosed",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "conversation": "WaitingRoom_LockedDoor",
+     "trigger": [
+      "OnUse"
+     ],
+     "once": false,
+     "conversant": null,
+     "events": {},
+     "transform": {
+      "position": [
+       -1.09,
+       -0.066,
+       5.607
+      ],
+      "euler": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1.2,
+       1.2,
+       1.2
+      ]
+     }
+    },
+    {
+     "kind": "LookInteraction",
+     "id": "Castle_WaitingRoom2/Environment/Hallway/Interactables/LockedDoor/LockedDoor_Closed/InvestigateIndicator_DoorClosed",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 1,
+     "objectID": "WaitingRoom_LockedDoor",
+     "bark": null,
+     "events": {
+      "onInteract": [
+       {
+        "target": "Castle_WaitingRoom2/Environment/Hallway/Interactables/LockedDoor/LockedDoor_Closed/InvestigateIndicator_DoorClosed",
+        "targetType": "ConversationTrigger",
+        "method": "TryStartConversation",
+        "argument": "Castle_WaitingRoom2/Castle_PlayerCharacterWorld"
+       }
+      ]
+     },
+     "transform": {
+      "position": [
+       -1.09,
+       -0.066,
+       5.607
+      ],
+      "euler": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1.2,
+       1.2,
+       1.2
+      ]
+     }
+    },
+    {
+     "kind": "ConversationTrigger",
+     "id": "Castle_WaitingRoom2/Environment/Hallway/Interactables/LockedDoor/LockedDoor_Open/InvestigateIndicator_DoorOpen",
+     "activeSelf": true,
+     "activeByDefault": false,
+     "enabled": true,
+     "conversation": "WaitingRoom_LockedDoor_Open",
+     "trigger": [
+      "OnUse"
+     ],
+     "once": false,
+     "conversant": null,
+     "events": {},
+     "transform": {
+      "position": [
+       -0.082,
+       0,
+       4.757
+      ],
+      "euler": [
+       0,
+       -27.2,
+       0
+      ],
+      "scale": [
+       1.2,
+       1.2,
+       1.2
+      ]
+     }
+    },
+    {
+     "kind": "LookInteraction",
+     "id": "Castle_WaitingRoom2/Environment/Hallway/Interactables/LockedDoor/LockedDoor_Open/InvestigateIndicator_DoorOpen",
+     "activeSelf": true,
+     "activeByDefault": false,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 1,
+     "objectID": "WaitingRoom_LockedDoor_Open",
+     "bark": null,
+     "events": {
+      "onInteract": [
+       {
+        "target": "Castle_WaitingRoom2/Environment/Hallway/Interactables/LockedDoor/LockedDoor_Open/InvestigateIndicator_DoorOpen",
+        "targetType": "ConversationTrigger",
+        "method": "TryStartConversation",
+        "argument": null
+       }
+      ]
+     },
+     "transform": {
+      "position": [
+       -0.082,
+       0,
+       4.757
+      ],
+      "euler": [
+       0,
+       -27.2,
+       0
+      ],
+      "scale": [
+       1.2,
+       1.2,
+       1.2
+      ]
+     }
+    },
+    {
+     "kind": "LookInteraction",
+     "id": "Castle_WaitingRoom2/Environment/Hallway/Interactables/Painting1/InvestigateIndicator",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 1,
+     "objectID": "WaitingRoom_Picture1",
+     "bark": {
+      "title": "WaitingRoom_Picture1",
+      "order": "Sequential"
+     },
+     "events": {},
+     "transform": {
+      "position": [
+       2.97,
+       0.08,
+       -4.02
+      ],
+      "euler": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       3,
+       3,
+       2
+      ]
+     }
+    },
+    {
+     "kind": "LookInteraction",
+     "id": "Castle_WaitingRoom2/Environment/Hallway/Interactables/Painting2/InvestigateIndicator",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 1,
+     "objectID": "WaitingRoom_Picture2",
+     "bark": {
+      "title": "WaitingRoom_Picture2",
+      "order": "Sequential"
+     },
+     "events": {},
+     "transform": {
+      "position": [
+       -5.207,
+       0.08,
+       -4.02
+      ],
+      "euler": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       3,
+       3,
+       2
+      ]
+     }
+    },
+    {
+     "kind": "LookInteraction",
+     "id": "Castle_WaitingRoom2/Environment/Hallway/Interactables/Painting3/InvestigateIndicator",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 1,
+     "objectID": "WaitingRoom_Picture3",
+     "bark": {
+      "title": "WaitingRoom_Picture3",
+      "order": "Sequential"
+     },
+     "events": {},
+     "transform": {
+      "position": [
+       -5.024,
+       0.13,
+       5.4
+      ],
+      "euler": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       3,
+       3,
+       2
+      ]
+     }
+    },
+    {
+     "kind": "LookInteraction",
+     "id": "Castle_WaitingRoom2/Environment/Hallway/Interactables/Painting4/InvestigateIndicator",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 1,
+     "objectID": "WaitingRoom_Picture4",
+     "bark": {
+      "title": "WaitingRoom_Picture4",
+      "order": "Sequential"
+     },
+     "events": {},
+     "transform": {
+      "position": [
+       2.968,
+       0.13,
+       5.28
+      ],
+      "euler": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       3,
+       3,
+       2
+      ]
+     }
+    },
+    {
+     "kind": "LookInteraction",
+     "id": "Castle_WaitingRoom2/Environment/SideRoom/SideRoomContents/Interactables/Library01/InvestigateIndicator",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 1,
+     "objectID": "WaitingRoom_Books",
+     "bark": null,
+     "events": {
+      "onInteract": [
+       {
+        "target": "Castle_WaitingRoom2/Environment/SideRoom/SideRoomContents/Interactables/Library01/InvestigateIndicator",
+        "targetType": "ConversationTrigger",
+        "method": "TryStartConversation",
+        "argument": "Castle_WaitingRoom2/Castle_PlayerCharacterWorld"
+       }
+      ]
+     },
+     "transform": {
+      "position": [
+       2.83,
+       0.028,
+       -7.684
+      ],
+      "euler": [
+       -90,
+       -90,
+       168.69
+      ],
+      "scale": [
+       0.6,
+       0.6,
+       0.6
+      ]
+     }
+    },
+    {
+     "kind": "ConversationTrigger",
+     "id": "Castle_WaitingRoom2/Environment/SideRoom/SideRoomContents/Interactables/Library01/InvestigateIndicator",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "conversation": "WaitingRoom_Books",
+     "trigger": [
+      "OnUse"
+     ],
+     "once": false,
+     "conversant": "Castle_WaitingRoom2/Castle_PlayerCharacterWorld",
+     "events": {},
+     "transform": {
+      "position": [
+       2.83,
+       0.028,
+       -7.684
+      ],
+      "euler": [
+       -90,
+       -90,
+       168.69
+      ],
+      "scale": [
+       0.6,
+       0.6,
+       0.6
+      ]
+     }
+    },
+    {
+     "kind": "ConversationTrigger",
+     "id": "Castle_WaitingRoom2/Environment/SideRoom/SideRoomContents/Interactables/Vase/InvestigateIndicator",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "conversation": "WaitingRoom_Vase",
+     "trigger": [
+      "OnUse"
+     ],
+     "once": false,
+     "conversant": "Castle_WaitingRoom2/Castle_PlayerCharacterWorld",
+     "events": {},
+     "transform": {
+      "position": [
+       -1.29,
+       1.191,
+       -8.49
+      ],
+      "euler": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1.5,
+       1.5,
+       1.5
+      ]
+     }
+    },
+    {
+     "kind": "LookInteraction",
+     "id": "Castle_WaitingRoom2/Environment/SideRoom/SideRoomContents/Interactables/Vase/InvestigateIndicator",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 1,
+     "objectID": "WaitingRoom_Vase",
+     "bark": null,
+     "events": {
+      "onInteract": [
+       {
+        "target": "Castle_WaitingRoom2/Environment/SideRoom/SideRoomContents/Interactables/Vase/InvestigateIndicator",
+        "targetType": "ConversationTrigger",
+        "method": "TryStartConversation",
+        "argument": "Castle_WaitingRoom2/Castle_PlayerCharacterWorld"
+       },
+       {
+        "target": "Castle_WaitingRoom2/Environment/SideRoom/SideRoomContents/Interactables/Vase/InvestigateIndicator",
+        "targetType": "GameObject",
+        "method": "SetActive",
+        "argument": false
+       }
+      ]
+     },
+     "transform": {
+      "position": [
+       -1.29,
+       1.191,
+       -8.49
+      ],
+      "euler": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1.5,
+       1.5,
+       1.5
+      ]
+     }
+    },
+    {
+     "kind": "LookInteraction",
+     "id": "Castle_WaitingRoom2/Environment/SideRoom/SideRoomContents/Interactables/Window24/InvestigateIndicator",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 1,
+     "objectID": "WaitingRoom_Window",
+     "bark": {
+      "title": "WaitingRoom_Window",
+      "order": "Sequential"
+     },
+     "events": {},
+     "transform": {
+      "position": [
+       -4.09,
+       -0.046,
+       -13.269
+      ],
+      "euler": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "kind": "TalkInteraction",
+     "id": "Castle_WaitingRoom2/NPC/NPC_Clerk/TalkEndInteraction",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 2,
+     "npc": {
+      "id": "Castle_WaitingRoom2/NPC/NPC_Clerk",
+      "actorName": "NPC_Clerk"
+     },
+     "conversation": "Clerk_DoneWaiting",
+     "events": {},
+     "transform": {
+      "position": [
+       6.19,
+       0,
+       0.444
+      ],
+      "euler": [
+       0,
+       -90,
+       0
+      ],
+      "scale": [
+       1.33,
+       1.33,
+       1.33
+      ]
+     }
+    },
+    {
+     "kind": "TalkInteraction",
+     "id": "Castle_WaitingRoom2/NPC/NPC_Clerk/TalkStartInteraction",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 2,
+     "npc": {
+      "id": "Castle_WaitingRoom2/NPC/NPC_Clerk",
+      "actorName": "NPC_Clerk"
+     },
+     "conversation": "Clerk_StartWaiting",
+     "events": {},
+     "transform": {
+      "position": [
+       6.19,
+       0,
+       0.444
+      ],
+      "euler": [
+       0,
+       -90,
+       0
+      ],
+      "scale": [
+       1.33,
+       1.33,
+       1.33
+      ]
+     }
+    }
+   ],
+   "npcs": [
+    {
+     "actorName": "NPC_Clerk",
+     "id": "Castle_WaitingRoom2/NPC/NPC_Clerk",
+     "activeByDefault": true,
+     "transform": {
+      "position": [
+       6.19,
+       0,
+       0.444
+      ],
+      "euler": [
+       0,
+       -90,
+       0
+      ],
+      "scale": [
+       1.33,
+       1.33,
+       1.33
+      ]
+     }
+    }
+   ],
+   "player": {
+    "id": "Castle_WaitingRoom2/Castle_PlayerCharacterWorld",
+    "transform": {
+     "position": [
+      -6.92,
+      0,
+      0.5
+     ],
+     "euler": [
+      0,
+      89.81,
+      0
+     ],
+     "scale": [
+      1.6,
+      1.6,
+      1.6
+     ]
+    }
+   },
+   "spawnPoints": [
+    {
+     "name": "<default player placement>",
+     "id": "Castle_WaitingRoom2/Castle_PlayerCharacterWorld",
+     "tag": "Player",
+     "activeByDefault": true,
+     "transform": {
+      "position": [
+       -6.92,
+       0,
+       0.5
+      ],
+      "euler": [
+       0,
+       89.81,
+       0
+      ],
+      "scale": [
+       1.6,
+       1.6,
+       1.6
+      ]
+     }
+    }
+   ],
+   "triggerZones": [
+    {
+     "id": "Castle_WaitingRoom2/FixedCameraZones/FixedCameraZone_Bedroom",
+     "activeByDefault": true,
+     "onEnter": [],
+     "onExit": [],
+     "transform": {
+      "position": [
+       -1.16,
+       0.59,
+       -9.15
+      ],
+      "euler": [
+       0,
+       -180,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "id": "Castle_WaitingRoom2/FixedCameraZones/FixedCameraZone _HallBack",
+     "activeByDefault": false,
+     "onEnter": [],
+     "onExit": [],
+     "transform": {
+      "position": [
+       -7,
+       0.5,
+       0.5
+      ],
+      "euler": [
+       0,
+       -180,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "id": "Castle_WaitingRoom2/FixedCameraZones/FixedCameraZone _Intro",
+     "activeByDefault": true,
+     "onEnter": [],
+     "onExit": [
+      {
+       "target": "Castle_WaitingRoom2/FixedCameraZones/FixedCameraZone _Intro",
+       "targetType": "GameObject",
+       "method": "SetActive",
+       "argument": false
+      },
+      {
+       "target": "Castle_WaitingRoom2/FixedCameraZones/FixedCameraZone _HallBack",
+       "targetType": "GameObject",
+       "method": "SetActive",
+       "argument": true
+      }
+     ],
+     "transform": {
+      "position": [
+       -7,
+       0.5,
+       0.5
+      ],
+      "euler": [
+       0,
+       -180,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   ],
+   "uiButtons": [],
+   "initiallyInactive": [
+    "Castle_WaitingRoom2/Environment/Hallway/Interactables/BedroomDoor/BedroomDoor_Open",
+    "Castle_WaitingRoom2/Environment/Hallway/Interactables/LockedDoor/LockedDoor_Open",
+    "Castle_WaitingRoom2/Environment/SideRoom/SideRoomContents"
+   ]
+  },
+  "Castle_ChangingRoom": {
+   "controller": "Scoutible.Game.CastleQuest.SceneControllers.Controller_Castle_ChangingRoom",
+   "fields": {
+    "_optionsGroup": "CameraCanvas/OptionButtons",
+    "_optionButtons": [
+     "CameraCanvas/OptionButtons/Option A",
+     "CameraCanvas/OptionButtons/Option B",
+     "CameraCanvas/OptionButtons/Option C"
+    ],
+    "_firstTimePrompts": [
+     null,
+     null,
+     null
+    ],
+    "_finalPrompt": "Is that what you're wearing then?",
+    "_confirmPanel": "OverlayCanvas/ConfirmPanel",
+    "_confirmText": "OverlayCanvas/ConfirmPanel/Panel/Text",
+    "_confirmButton": "OverlayCanvas/ConfirmPanel/Panel/ConfirmButton",
+    "_cancelButton": "OverlayCanvas/ConfirmPanel/Panel/CancelButton"
+   },
+   "interactables": [],
+   "npcs": [],
+   "player": null,
+   "spawnPoints": [],
+   "triggerZones": [],
+   "uiButtons": [
+    {
+     "id": "CameraCanvas/OptionButtons/Option A",
+     "logs": [
+      {
+       "event_type": "interact_ui",
+       "value": "clothing_button_0"
+      },
+      {
+       "event_type": "player_appearance_apparel",
+       "value": "black",
+       "aux": {
+        "type": "outfit_color",
+        "object_id": "castle_outfit"
+       }
+      }
+     ]
+    },
+    {
+     "id": "CameraCanvas/OptionButtons/Option B",
+     "logs": [
+      {
+       "event_type": "interact_ui",
+       "value": "clothing_button_1"
+      },
+      {
+       "event_type": "player_appearance_apparel",
+       "value": "red",
+       "aux": {
+        "type": "outfit_color",
+        "object_id": "castle_outfit"
+       }
+      }
+     ]
+    },
+    {
+     "id": "CameraCanvas/OptionButtons/Option C",
+     "logs": [
+      {
+       "event_type": "interact_ui",
+       "value": "clothing_button_2"
+      },
+      {
+       "event_type": "player_appearance_apparel",
+       "value": "flamboyant",
+       "aux": {
+        "type": "outfit_color",
+        "object_id": "castle_outfit"
+       }
+      }
+     ]
+    },
+    {
+     "id": "OverlayCanvas/ConfirmPanel/Panel/CancelButton",
+     "logs": [
+      {
+       "event_type": "interact_ui",
+       "value": "clothing_cancel"
+      }
+     ]
+    },
+    {
+     "id": "OverlayCanvas/ConfirmPanel/Panel/ConfirmButton",
+     "logs": [
+      {
+       "event_type": "interact_ui",
+       "value": "clothing_confirm"
+      }
+     ]
+    }
+   ],
+   "initiallyInactive": []
+  },
+  "Castle_ThroneRoom": {
+   "controller": "Scoutible.Game.CastleQuest.SceneControllers.Controller_Castle_ThroneRoom",
+   "fields": {
+    "_input": "Castle_ThroneRoom/WorldController",
+    "_camera": "Castle_ThroneRoom/WorldController",
+    "_overlayCamera": "Castle_ThroneRoom/Main Camera/OverlayCamera",
+    "_playerCharacter": "Castle_ThroneRoom/PlayerCharacterWorld",
+    "_questPathDisplay": "Castle_ThroneRoom/WorldController/PathFollowEffect",
+    "clothingElements0": [
+     "Castle_ThroneRoom/PlayerCharacterWorld/Avatar_Female/medieval_fancyclothes_cape",
+     "Castle_ThroneRoom/PlayerCharacterWorld/Avatar_Female/NPC_Athlete_Body_Mesh.001"
+    ],
+    "clothingElements1": [
+     "Castle_ThroneRoom/PlayerCharacterWorld/Avatar_Female/medieval_fancyclothes_cape_red",
+     "Castle_ThroneRoom/PlayerCharacterWorld/Avatar_Female/NPC_Athlete_Body_Mesh.002"
+    ],
+    "clothingElements2": [
+     "Castle_ThroneRoom/PlayerCharacterWorld/Avatar_Female/medieval_fancyclothes_cape_purple",
+     "Castle_ThroneRoom/PlayerCharacterWorld/Avatar_Female/medieval_fancyclothes_hat",
+     "Castle_ThroneRoom/PlayerCharacterWorld/Avatar_Female/medieval_fancyclothes_necklace",
+     "Castle_ThroneRoom/PlayerCharacterWorld/Avatar_Female/NPC_Athlete_Body_Mesh.003"
+    ],
+    "kingLocation": "Castle_ThroneRoom/KingLocation"
+   },
+   "interactables": [
+    {
+     "kind": "LookInteraction",
+     "id": "Castle_ThroneRoom/InvestigateIndicator_Key",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 1,
+     "objectID": "ThroneRoom_Key",
+     "bark": {
+      "title": "ThroneRoom_Key",
+      "order": "Sequential"
+     },
+     "events": {},
+     "transform": {
+      "position": [
+       0.27,
+       1.41,
+       -8.74
+      ],
+      "euler": [
+       0,
+       33.68,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "kind": "LookInteraction",
+     "id": "Castle_ThroneRoom/KingsDog/InvestigateIndicator",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 1,
+     "objectID": "ThroneRoom_Dog",
+     "bark": {
+      "title": "ThroneRoom_Dog",
+      "order": "Sequential"
+     },
+     "events": {},
+     "transform": {
+      "position": [
+       12.171,
+       2.431,
+       -1.696
+      ],
+      "euler": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "kind": "TalkInteraction",
+     "id": "Castle_ThroneRoom/NPC/NPC_KING/TalkInteraction",
+     "activeSelf": true,
+     "activeByDefault": true,
+     "enabled": true,
+     "interactible": true,
+     "interactRange": 2,
+     "npc": {
+      "id": "Castle_ThroneRoom/NPC/NPC_KING",
+      "actorName": "NPC_KING"
+     },
+     "conversation": "King_DeliverMessage",
+     "events": {},
+     "transform": {
+      "position": [
+       13.099,
+       1.98,
+       0.092
+      ],
+      "euler": [
+       0,
+       -88.02,
+       0
+      ],
+      "scale": [
+       1.33,
+       1.33,
+       1.33
+      ]
+     }
+    }
+   ],
+   "npcs": [
+    {
+     "actorName": "NPC_Clerk",
+     "id": "Castle_ThroneRoom/NPC/NPC_Clerk",
+     "activeByDefault": true,
+     "transform": {
+      "position": [
+       -4.34,
+       0.2,
+       2.5
+      ],
+      "euler": [
+       0,
+       -103.23,
+       0
+      ],
+      "scale": [
+       1.33,
+       1.33,
+       1.33
+      ]
+     }
+    },
+    {
+     "actorName": "NPC_KING",
+     "id": "Castle_ThroneRoom/NPC/NPC_KING",
+     "activeByDefault": true,
+     "transform": {
+      "position": [
+       13.099,
+       1.98,
+       0.092
+      ],
+      "euler": [
+       0,
+       -88.02,
+       0
+      ],
+      "scale": [
+       1.33,
+       1.33,
+       1.33
+      ]
+     }
+    }
+   ],
+   "player": {
+    "id": "Castle_ThroneRoom/PlayerCharacterWorld",
+    "transform": {
+     "position": [
+      -10.65,
+      -0.01,
+      -0.01
+     ],
+     "euler": [
+      0.55,
+      89.8,
+      -0.83
+     ],
+     "scale": [
+      1.6,
+      1.6,
+      1.6
+     ]
+    }
+   },
+   "spawnPoints": [
+    {
+     "name": "<default player placement>",
+     "id": "Castle_ThroneRoom/PlayerCharacterWorld",
+     "tag": "Player",
+     "activeByDefault": true,
+     "transform": {
+      "position": [
+       -10.65,
+       -0.01,
+       -0.01
+      ],
+      "euler": [
+       0.55,
+       89.8,
+       -0.83
+      ],
+      "scale": [
+       1.6,
+       1.6,
+       1.6
+      ]
+     }
+    },
+    {
+     "name": "KingLocation",
+     "id": "Castle_ThroneRoom/KingLocation",
+     "tag": "Untagged",
+     "activeByDefault": true,
+     "transform": {
+      "position": [
+       12.227,
+       2.185,
+       0
+      ],
+      "euler": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   ],
+   "triggerZones": [
+    {
+     "id": "Castle_ThroneRoom/FixedCameraZone",
+     "activeByDefault": true,
+     "onEnter": [],
+     "onExit": [],
+     "transform": {
+      "position": [
+       -12.03,
+       0.58,
+       0
+      ],
+      "euler": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    {
+     "id": "Castle_ThroneRoom/FixedCameraZone (1)",
+     "activeByDefault": true,
+     "onEnter": [],
+     "onExit": [],
+     "transform": {
+      "position": [
+       14.25,
+       2.44,
+       0
+      ],
+      "euler": [
+       0,
+       0,
+       0
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   ],
+   "uiButtons": [],
+   "initiallyInactive": []
+  },
+  "Castle_Ending": {
+   "controller": "Scoutible.Game.CastleQuest.SceneControllers.Controller_Castle_Ending",
+   "fields": {
+    "_exitButton": "Canvas/ExitButton"
+   },
+   "interactables": [],
+   "npcs": [],
+   "player": null,
+   "spawnPoints": [],
+   "triggerZones": [],
+   "uiButtons": [
+    {
+     "id": "Canvas/ExitButton",
+     "logs": [
+      {
+       "event_type": "interact_ui",
+       "value": "button_exit"
+      }
+     ]
+    }
+   ],
+   "initiallyInactive": []
+  }
+ }
+}

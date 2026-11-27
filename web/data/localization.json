@@ -1,0 +1,1332 @@
+{
+  "language_name": {
+    "en": "English",
+    "fr": "Français"
+  },
+  "button_confirm": {
+    "en": "Confirm",
+    "fr": "Confirmer"
+  },
+  "button_submit": {
+    "en": "Submit",
+    "fr": "Envoyer"
+  },
+  "button_logout": {
+    "en": "Sign out",
+    "fr": "Déconnexion"
+  },
+  "button_logout_arrow": {
+    "en": "◀ Sign out",
+    "fr": "◀ Déconnexion"
+  },
+  "button_back": {
+    "en": "Back",
+    "fr": "Retour"
+  },
+  "button_back_arrow": {
+    "en": "◀ Back",
+    "fr": "◀ Retour"
+  },
+  "login_welcome": {
+    "en": "Welcome to",
+    "fr": "Bienvenue sur"
+  },
+  "login_button_entercode": {
+    "en": "Create Account",
+    "fr": "Créer un compte"
+  },
+  "login_label_existing_account": {
+    "en": "Already have an account?",
+    "fr": "Vous avez déjà un compte ?"
+  },
+  "login_button_existing_account": {
+    "en": "Sign in",
+    "fr": "Connexion"
+  },
+  "login_codeinput_header": {
+    "en": "Enter Code",
+    "fr": "Saisir code"
+  },
+  "login_codeinput_subheader": {
+    "en": "If an employer invited you using their invitation site, enter the code here to share your profile with them.",
+    "fr": "Saisissez votre code pour créer un compte"
+  },
+  "login_codeinput_button_nocode": {
+    "en": "I don't have a code.",
+    "fr": "Je n'ai pas de code"
+  },
+  "login_codeconfirm_header": {
+    "en": "Is this correct?",
+    "fr": "Ces informations sont-elles correctes ?"
+  },
+  "login_codeconfirm_spinner": {
+    "en": "Confirming...",
+    "fr": "Confirmation..."
+  },
+  "login_codeconfirm_button_back": {
+    "en": "Cancel",
+    "fr": "Annuler"
+  },
+  "login_ac_header": {
+    "en": "Sign Up",
+    "fr": "Créer un compte"
+  },
+  "login_ac_label_name": {
+    "en": "What do we call you?",
+    "fr": "Nom complet"
+  },
+  "login_ac_label_email": {
+    "en": "Email",
+    "fr": "E-mail"
+  },
+  "login_ac_label_password": {
+    "en": "Set a password",
+    "fr": "Créer mot de passe"
+  },
+  "login_ac_placeholder_firstname": {
+    "en": "First name",
+    "fr": "Prénom"
+  },
+  "login_ac_placeholder_lastname": {
+    "en": "Last name",
+    "fr": "Nom"
+  },
+  "login_ac_placeholder_email": {
+    "en": "you@domain.com",
+    "fr": "vous@domaine.com"
+  },
+  "login_ac_error_name": {
+    "en": "Please enter your full first and last name.",
+    "fr": "Veuillez saisir vos prénom et nom complets"
+  },
+  "login_ac_error_email": {
+    "en": "Enter a valid email address.",
+    "fr": "Saissez une adresse e-mail valide"
+  },
+  "login_ac_error_password_length": {
+    "en": "Password must be at least 6 characters.",
+    "fr": "Le mot de passe doit contenir au moins 6 caractères"
+  },
+  "login_ac_error_password_mismatch": {
+    "en": "Password fields don't match.",
+    "fr": "Les mots de passe ne correspondent pas"
+  },
+  "login_ac_label_terms": {
+    "en": "I accept Scoutible's Terms of Use and Privacy Policy.",
+    "fr": "J'accepte les conditions d'utilisation et la politique de confidentialité de Scoutible"
+  },
+  "login_ac_button_back": {
+    "en": "Cancel",
+    "fr": "Annuler"
+  },
+  "login_ac_spinner": {
+    "en": "Creating account...",
+    "fr": "Création du compte..."
+  },
+  "login_verifyemail_header": {
+    "en": "Last Step",
+    "fr": "Vérification de l'adresse e-mail"
+  },
+  "login_verifyemail_subheader": {
+    "en": "A verification email was sent to",
+    "fr": "Consultez votre boîte e-mail pour trouver le lien de vérification"
+  },
+  "login_verifyemail_sent": {
+    "en": "Email sent",
+    "fr": "E-mail envoyé"
+  },
+  "login_verifyemail_button_resend": {
+    "en": "Resend Email",
+    "fr": "Renvoyer e-mail"
+  },
+  "login_verifyemail_sending": {
+    "en": "Sending email...",
+    "fr": "Envoi de l'e-mail..."
+  },
+  "login_enterphone_header": {
+    "en": "Link Account",
+    "fr": "Lier le compte"
+  },
+  "login_enterphone_subheader": {
+    "en": "Link your gameplay to your phone.",
+    "fr": "Liez votre jeu à votre téléphone"
+  },
+  "login_enterphone_label_phone": {
+    "en": "Phone Number",
+    "fr": "Numéro de téléphone"
+  },
+  "login_enterphone_error_phone": {
+    "en": "Enter a valid phone number",
+    "fr": "Saisissez un numéro de téléphone valide"
+  },
+  "login_enterphone_button_submit": {
+    "en": "Verify Phone",
+    "fr": "Vérifier téléphone"
+  },
+  "login_verifyphone_header": {
+    "en": "Verify Phone",
+    "fr": "Vérifier téléphone"
+  },
+  "login_verifyphone_sent": {
+    "en": "Code sent",
+    "fr": "Code envoyé"
+  },
+  "login_verifyphone_label_code": {
+    "en": "Enter Code",
+    "fr": "Saisir code"
+  },
+  "login_verifyphone_button_resend": {
+    "en": "I haven't received a text.",
+    "fr": "Je n'ai pas reçu de SMS"
+  },
+  "login_linkaccount_header": {
+    "en": "Sync your account",
+    "fr": "Synchroniser votre compte"
+  },
+  "login_linkaccount_subheader": {
+    "en": "It looks like you've played before.\nWe'll pick up where you left off.",
+    "fr": "Il semblerait que vous ayez déjà joué. Nous allons reprendre là où vous vous étiez arrêté."
+  },
+  "login_linkaccount_button_submit": {
+    "en": "Sync now",
+    "fr": "Synchroniser"
+  },
+  "login_linkaccount_spinner": {
+    "en": "Connecting your account...",
+    "fr": "Connexion de votre compte..."
+  },
+  "login_placeholder_email": {
+    "en": "Email",
+    "fr": "E-mail"
+  },
+  "login_placeholder_password": {
+    "en": "Password",
+    "fr": "Mot de passe"
+  },
+  "login_button_submit": {
+    "en": "Sign in",
+    "fr": "Connexion"
+  },
+  "login_button_forgot": {
+    "en": "Forgot username or password?",
+    "fr": "Mot de passe ou identifiant oublié ?"
+  },
+  "login_checkprogress_spinner": {
+    "en": "Checking progress...",
+    "fr": "Vérification de la progression..."
+  },
+  "login_senddata_failure_1": {
+    "en": "Not all of your data has been sent.",
+    "fr": "Vos données n'ont pas toutes été envoyées"
+  },
+  "login_senddata_failure_2": {
+    "en": "Verify that you're connected to the internet.",
+    "fr": "Vérifiez que vous êtes bien connecté à Internet"
+  },
+  "login_senddata_success_1": {
+    "en": "You’ve completed Scoutible’s early access edition!",
+    "fr": "Nous avons calculé vos résultats !"
+  },
+  "login_senddata_success_2": {
+    "en": "If you applied for a specific position, your contact will let you know any next steps. In the meantime, click below to learn more about yourself!",
+    "fr": "Votre contact vous indiquera les étapes à suivre. En attendant, appuyez sur « Déverrouiler badge d'équipe » pour voir votre équipe."
+  },
+  "login_senddata_success_3": {
+    "en": "You did it! Results are in...",
+    "fr": "Données envoyées !"
+  },
+  "login_senddata_spinner": {
+    "en": "Sending data...",
+    "fr": "Envoi des données..."
+  },
+  "login_senddata_button_confirm": {
+    "en": "Get my personalized results!",
+    "fr": "Déverrouiller badge d'équipe"
+  },
+  "home_button_entercode": {
+    "en": "Enter Code",
+    "fr": "Saisir code"
+  },
+  "home_button_feedback": {
+    "en": "Feedback",
+    "fr": "Commentaires"
+  },
+  "home_button_about": {
+    "en": "About Scoutible",
+    "fr": "À propos de Scoutible"
+  },
+  "home_button_terms": {
+    "en": "Terms of Use",
+    "fr": "Conditions d'utilisation"
+  },
+  "home_button_play": {
+    "en": "Start Game",
+    "fr": "Jouer au jeu"
+  },
+  "home_label_recipients": {
+    "en": "Jobs",
+    "fr": "Destinataires"
+  },
+  "home_team_button_close": {
+    "en": "Home",
+    "fr": "Accueil"
+  },
+  "home_about_1": {
+    "en": "Scoutible is the world's first gaming platform for discovering talent.",
+    "fr": "Scoutible est la première plateforme de jeu qui permet de découvrir les talents."
+  },
+  "home_about_2": {
+    "en": "Our science-based technology uncovers your natural strengths as you interact in our game world.",
+    "fr": "Notre technologie se base sur la science et dévoile vos atouts naturels lors de vos intéractions avec le monde du jeu."
+  },
+  "home_about_3": {
+    "en": "Scoutible showcases your unique talents to employers, but nothing is ever shared without your consent.",
+    "fr": "Scoutible montre vos talents uniques à vos employeurs. Mais rien n'est partagé sans votre consentement."
+  },
+  "home_about_4": {
+    "en": "Get ready to unlock your potential.",
+    "fr": "Préparez-vous à libérer votre potentiel."
+  },
+  "home_about_button_close": {
+    "en": "Home",
+    "fr": "Accueil"
+  },
+  "login_demo_header": {
+    "en": "Background",
+    "fr": "Présentation"
+  },
+  "login_demo_optional": {
+    "en": "Optional",
+    "fr": "Facultatif"
+  },
+  "login_demo_subheader": {
+    "en": "These questions help us ensure every person is always represented fairly.\n\n- This info will not affect your game results.\n- This info is never shared with employers.\n- Providing these answers is entirely optional.",
+    "fr": "Ces questions nous aident à garantir une présentation juste de chaque personne.\n\n- Ces informations n'affectent pas vos résultats.\n- Ces informations ne sont jamais partagées avec votre employeur.\n- Ces réponses sont purement facultatives."
+  },
+  "login_demo_info": {
+    "en": "Learn how we use this information",
+    "fr": "Comment utilisons-nous ces informations ?"
+  },
+  "login_demo_select": {
+    "en": "(Select one)",
+    "fr": "(sélectionner une option)"
+  },
+  "login_demo_label_dob": {
+    "en": "Date of Birth (Month/Day/Year)",
+    "fr": "Date de naissance (mois/jour/année)"
+  },
+  "login_demo_label_gender": {
+    "en": "Gender",
+    "fr": "Sexe"
+  },
+  "login_demo_label_ethnicity": {
+    "en": "Race or Ethnicity",
+    "fr": "Ethnicité"
+  },
+  "login_demo_error_dob": {
+    "en": "Enter birthdate as MM/DD/YYYY",
+    "fr": "Saisissez votre date de naissance au format MM/JJ/AAAA"
+  },
+  "login_demo_button_submit": {
+    "en": "Done",
+    "fr": "OK"
+  },
+  "gender_male": {
+    "en": "Male",
+    "fr": "Homme"
+  },
+  "gender_female": {
+    "en": "Female",
+    "fr": "Femme"
+  },
+  "gender_decline": {
+    "en": "I prefer not to say",
+    "fr": "Je ne souhaite pas répondre"
+  },
+  "ethnicity_white": {
+    "en": "White",
+    "fr": "Blanc"
+  },
+  "ethnicity_hispanic": {
+    "en": "Hispanic or Latino",
+    "fr": "Hispanique/Latino"
+  },
+  "ethnicity_black": {
+    "en": "Black or African American",
+    "fr": "Noir"
+  },
+  "ethnicity_islander": {
+    "en": "Native Hawaiian or Pacific Islander",
+    "fr": "Polynésien"
+  },
+  "ethnicity_asian": {
+    "en": "Asian",
+    "fr": "Asiatique"
+  },
+  "ethnicity_native": {
+    "en": "Native American or Alaska Native",
+    "fr": "Amérindien"
+  },
+  "ethnicity_multiple": {
+    "en": "Multiple Races or Ethnicities",
+    "fr": "Ethnicité multiple"
+  },
+  "ethnicity_decline": {
+    "en": "I prefer not to say",
+    "fr": "Je ne souhaite pas répondre"
+  },
+  "login_dl_wifi_header": {
+    "en": "Highly Recommended",
+    "fr": "hautement recommandé"
+  },
+  "login_dl_wifi_body": {
+    "en": "that you connect to Wi-Fi for the download.",
+    "fr": "de vous connecter au Wi-Fi pour le téléchargement."
+  },
+  "login_dl_button_download": {
+    "en": "Download",
+    "fr": "Téléchargement"
+  },
+  "login_dl_first_header": {
+    "en": "Download Required",
+    "fr": "Téléchargement nécessaire"
+  },
+  "login_dl_first_subheader": {
+    "en": "Some beautiful assets are coming your way. For the fastest download, we highly recommend connecting to Wi-Fi now.",
+    "fr": "Vous allez profiter de très beaux éléments. Pour un téléchargement rapide, nous vous recommandons fortement de vous connecter au Wi-FI."
+  },
+  "login_dl_update_header": {
+    "en": "Update Available",
+    "fr": "Mise à jour disponible"
+  },
+  "login_dl_update_subheader": {
+    "en": "There's brand new game content for you!",
+    "fr": "De nouveaux contenus sont disponibles !"
+  },
+  "login_updatereq_header": {
+    "en": "Update Available",
+    "fr": "Mise à jour disponible"
+  },
+  "login_updatereq_button_ios": {
+    "en": "APP STORE",
+    "fr": "APP STORE"
+  },
+  "login_updatereq_button_android": {
+    "en": "PLAY STORE",
+    "fr": "PLAY STORE"
+  },
+  "login_startup_spinner_init": {
+    "en": "Connecting...",
+    "fr": "Connexion..."
+  },
+  "login_startup_spinner_config": {
+    "en": "Checking for updates...",
+    "fr": "Vérification des mises à jour..."
+  },
+  "login_startup_spinner_login": {
+    "en": "Signing in...",
+    "fr": "Identification..."
+  },
+  "login_startup_spinner_logout": {
+    "en": "Signing out...",
+    "fr": "Déconnexion..."
+  },
+  "login_termsupdate_body": {
+    "en": "Scoutible's policies have changed.\n\nPlease review the updated Terms of Use and Privacy Policy and accept them to continue using the app.",
+    "fr": "La politique de Scoutible a été modifiée.\n\nVeuillez examiner les nouvelles conditions d'utilisation et la politique de confidentialité et les accepter pour continuer à utiliser l'application."
+  },
+  "login_termsupdate_button_accept": {
+    "en": "Accept and Continue",
+    "fr": "Accepter et continuer"
+  },
+  "login_nocode_header": {
+    "en": "Lost your code?",
+    "fr": "Code perdu ?"
+  },
+  "login_nocode_body": {
+    "en": "Are you an applicant? Reach out to your contact or refer to the instructions they provided.\n\nAre you a company interested in trying Scoutible? Sign up at www.scoutible.com.",
+    "fr": "Vous êtes candidat à un poste ? Référez-vous à votre contact ou aux instructions qu'il vous a fourni.\n\nVous êtes une entreprise et vous souhaitez essayer Scoutible ? Inscrivez-vous sur www.scoutible.com."
+  },
+  "login_nocode_button_close": {
+    "en": "Got it",
+    "fr": "J'ai compris"
+  },
+  "button_terms": {
+    "en": "Terms of Use",
+    "fr": "Conditions d'utilisation"
+  },
+  "button_privacy": {
+    "en": "Privacy Policy",
+    "fr": "Politique de confidentialité"
+  },
+  "menu_button_exit": {
+    "en": "◀  Back to Home",
+    "fr": "◀ Retour à l'accueil"
+  },
+  "menu_unlock_header": {
+    "en": "Game Unlocked!",
+    "fr": "Jeu déverrouillé !"
+  },
+  "menu_unlock_castle_tag_1": {
+    "en": "Creativity",
+    "fr": "Créativité"
+  },
+  "menu_unlock_castle_tag_2": {
+    "en": "Intelligence",
+    "fr": "Intelligence"
+  },
+  "menu_unlock_castle_tag_3": {
+    "en": "Personality",
+    "fr": "Personnalité"
+  },
+  "menu_unlock_minefield_tag_1": {
+    "en": "Decisive",
+    "fr": "Déterminé"
+  },
+  "menu_unlock_minefield_tag_2": {
+    "en": "Intellectual",
+    "fr": "Intellectuel"
+  },
+  "menu_unlock_minefield_tag_3": {
+    "en": "Perceptive",
+    "fr": "Attentif"
+  },
+  "menu_header": {
+    "en": "Welcome!",
+    "fr": "Bienvenue !"
+  },
+  "menu_subheader": {
+    "en": "<b>In this adventure, no choice is a wrong choice.</b>\nYour decisions will unlock your unique talent fingerprint.",
+    "fr": "<b> Dans cette aventure, ne pas choisir est un mauvais choix. </b>\nVos décisions débloqueront votre empreinte digitale de talent unique."
+  },
+  "menu_avatar_label_1": {
+    "en": "Let's get started!",
+    "fr": "Commençons !"
+  },
+  "menu_avatar_label_2": {
+    "en": "Show us your personal style.",
+    "fr": "Montrez-nous votre style personnel."
+  },
+  "menu_castle_label_1": {
+    "en": "Let's go on an adventure!",
+    "fr": "Partons à l'aventure !"
+  },
+  "menu_castle_label_2": {
+    "en": "Solve a mystery of dire importance.",
+    "fr": "Résolvez un important mystère."
+  },
+  "menu_minefield_label_1": {
+    "en": "You're almost there!",
+    "fr": "Vous y êtes presque !"
+  },
+  "menu_minefield_label_2": {
+    "en": "Avoid the traps and escape.",
+    "fr": "Évitez les pièges et échappez-vous."
+  },
+  "module_title_avatar": {
+    "en": "Avatar Booth",
+    "fr": "Conception de l'avatar"
+  },
+  "module_title_castle": {
+    "en": "Castle Quest",
+    "fr": "La quête du château"
+  },
+  "module_title_minefield": {
+    "en": "Dungeon Escape",
+    "fr": "La fuite du temple"
+  },
+  "module_button_exit": {
+    "en": "Exit to Menu",
+    "fr": "Retour au menu"
+  },
+  "minefield_tutorial_tip": {
+    "en": "Collect",
+    "fr": "Récupérer"
+  },
+  "minefield_button_hint": {
+    "en": "Hint",
+    "fr": "Indice"
+  },
+  "castle_button_play": {
+    "en": "Play",
+    "fr": "Jouer"
+  },
+  "castle_subquest": {
+    "en": "Find clues about the plot against the King.",
+    "fr": "Trouvez des indices sur le complot contre le roi."
+  },
+  "castle_dialogue_continue": {
+    "en": "Tap Anywhere to Continue",
+    "fr": "Appuyez n'importe où pour continuer"
+  },
+  "castle_tutorial_dialogue_1": {
+    "en": "What to say?",
+    "fr": "Que dire ?"
+  },
+  "castle_tutorial_dialogue_2": {
+    "en": "TAP your response below.",
+    "fr": "Sélectionnez une réponse ci-dessous."
+  },
+  "castle_tutorial_walk_1": {
+    "en": "TAP TO WALK",
+    "fr": "APPUYEZ POUR MARCHER"
+  },
+  "castle_tutorial_walk_2": {
+    "en": "Tap where you want to walk.",
+    "fr": "Appuyez là où vous voulez marcher."
+  },
+  "castle_tutorial_look": {
+    "en": "Tap these icons to investigate objects.",
+    "fr": "Appuyez sur ces icones pour enquêter sur les objets."
+  },
+  "castle_tutorial_talk_1": {
+    "en": "TAP TO TALK",
+    "fr": "APPUYEZ POUR PARLER"
+  },
+  "castle_tutorial_talk_2": {
+    "en": "Start a conversation with the guard.",
+    "fr": "Commencer une conversation avec le garde."
+  },
+  "castle_clothing_instruction": {
+    "en": "Choose your outfit.",
+    "fr": "Choisissez votre habit."
+  },
+  "castle_clothing_button_select": {
+    "en": "Select",
+    "fr": "Sélectionner"
+  },
+  "castle_clothing_button_confirm": {
+    "en": "I'll stick with this.",
+    "fr": "Je le garde."
+  },
+  "castle_clothing_button_cancel": {
+    "en": "Maybe I'll try something else.",
+    "fr": "J'essaie autre chose."
+  },
+  "castle_clothing_prompt_0": {
+    "en": "Are you sure? The King gets bored of people who don't show some personality.",
+    "fr": "Êtes-vous sûr ? Le roi préfère les gens qui montrent leur personnalité."
+  },
+  "castle_clothing_prompt_1": {
+    "en": "Are you sure? The King's not fond of red these days.",
+    "fr": "Êtes-vous sûr ? Le roi n'aime pas trop le rouge en ce moment."
+  },
+  "castle_clothing_prompt_2": {
+    "en": "Are you sure? The King doesn't like when people stand out more than he does.",
+    "fr": "Êtes-vous sûr ? Le roi n'aime pas que les gens soient plus en valeur que lui."
+  },
+  "castle_clothing_prompt_final": {
+    "en": "Is that what you're wearing then?",
+    "fr": "C'est ce que vous allez porter ?"
+  },
+  "castle_ending_header": {
+    "en": "QUEST COMPLETE!",
+    "fr": "QUÊTE TERMINÉE !"
+  },
+  "castle_ending_button_exit": {
+    "en": "Nailed it! What's next?",
+    "fr": "Je suis génial."
+  },
+  "avatar_button_reset": {
+    "en": "Reset Avatar",
+    "fr": "Réinitialiser l'avatar"
+  },
+  "avatar_intro_button_continue": {
+    "en": "Start",
+    "fr": "Commencer"
+  },
+  "avatar_gender_button_male": {
+    "en": "MALE",
+    "fr": "HOMME"
+  },
+  "avatar_gender_button_female": {
+    "en": "FEMALE",
+    "fr": "FEMME"
+  },
+  "avatar_clothing_tab_pants": {
+    "en": "Pants",
+    "fr": "Pantalon"
+  },
+  "avatar_clothing_tab_shirt": {
+    "en": "Shirt",
+    "fr": "Chemise"
+  },
+  "avatar_clothing_tab_shoes": {
+    "en": "Shoes",
+    "fr": "Chaussures"
+  },
+  "avatar_clothing_tab_hair": {
+    "en": "Hair",
+    "fr": "Chevelure"
+  },
+  "avatar_clothing_button_confirm": {
+    "en": "I'm finished",
+    "fr": "J'ai terminé"
+  },
+  "avatar_clothing_button_back": {
+    "en": "Gender",
+    "fr": "Sexe"
+  },
+  "avatar_pose_button_confirm": {
+    "en": "I'm finished",
+    "fr": "J'ai terminé"
+  },
+  "avatar_pose_button_back": {
+    "en": "Clothes",
+    "fr": "Vêtements"
+  },
+  "avatar_face_tab_eyes": {
+    "en": "Eyes",
+    "fr": "Yeux"
+  },
+  "avatar_face_tab_mouth": {
+    "en": "Mouth",
+    "fr": "Bouche"
+  },
+  "avatar_face_tab_gaze": {
+    "en": "Gaze",
+    "fr": "Regard"
+  },
+  "avatar_face_button_confirm": {
+    "en": "I'm finished",
+    "fr": "J'ai terminé"
+  },
+  "avatar_face_button_back": {
+    "en": "Pose",
+    "fr": "Pose"
+  },
+  "avatar_photo_button_back": {
+    "en": "Face",
+    "fr": "Visage"
+  },
+  "avatar_ending_button_back": {
+    "en": "Photo",
+    "fr": "Photo"
+  },
+  "avatar_ending_button_confirm": {
+    "en": "Done",
+    "fr": "Terminé"
+  },
+  "avatar_tutorial_clothes_task": {
+    "en": "Select a pair of pants.",
+    "fr": "Sélectionner un pantalon"
+  },
+  "avatar_tutorial_clothes_done": {
+    "en": "WELL DONE!",
+    "fr": "BIEN JOUÉ !"
+  },
+  "avatar_tutorial_color_task": {
+    "en": "Now let's add some color!",
+    "fr": "Ajoutons maintenant quelques couleurs !"
+  },
+  "avatar_tutorial_color_done": {
+    "en": "AWESOME!",
+    "fr": "GÉNIAL !"
+  },
+  "avatar_tutorial_unlock_task": {
+    "en": "You unlocked new clothes! Check them out.",
+    "fr": "Vous avez débloqué de nouveaux vêtements ! Découvrez-les."
+  },
+  "avatar_tutorial_unlock_done": {
+    "en": "NEW STUFF!",
+    "fr": "NOUVEAUX OBJETS !"
+  },
+  "avatar_tutorial_back_task": {
+    "en": "Don't Worry. You can always go back.",
+    "fr": "Ne vous inquiétez pas. Vous pouvez toujours revenir en arrière."
+  },
+  "avatar_tutorial_back_done": {
+    "en": "COOL",
+    "fr": "COOL"
+  },
+  "avatar_tutorial_camera_task": {
+    "en": "Want a better view? Drag the camera around.",
+    "fr": "Vous voulez un meilleur point de vue ? Déplacez la caméra."
+  },
+  "avatar_tutorial_camera_done": {
+    "en": "AWWWW YEA",
+    "fr": "OOOOOH YEAH !"
+  },
+  "avatar_tutorial_gaze_task": {
+    "en": "Drag the eye around to change gaze.",
+    "fr": "Déplacez l'œil pour changer le regard."
+  },
+  "avatar_tutorial_gaze_done": {
+    "en": "AWESOME!",
+    "fr": "GÉNIAL !"
+  },
+  "global_ui_rotate": {
+    "en": "ROTATE",
+    "fr": "TOURNER"
+  },
+  "global_ui_loading": {
+    "en": "Loading",
+    "fr": "Chargement"
+  },
+  "error_download_network_header": {
+    "en": "Unable to Connect",
+    "fr": "Impossible de se connecter"
+  },
+  "error_download_network_body": {
+    "en": "We'll keep trying.  Ensure you're connected to the internet.",
+    "fr": "Nous allons essayer à nouveau. Assurez-vous d'être connecté à Internet."
+  },
+  "error_download_failure_header": {
+    "en": "Unable to finish download.",
+    "fr": "Impossible de terminer le téléchargement."
+  },
+  "error_download_failure_body": {
+    "en": "Check your internet connection and try again.",
+    "fr": "Vérifiez votre connexion et réessayez."
+  },
+  "error_invalid_code_header": {
+    "en": "Invalid Code",
+    "fr": "Code invalide"
+  },
+  "error_invalid_code_body": {
+    "en": "Ensure you entered your code correctly.",
+    "fr": "Assurez-vous d'avoir saisi le code correctement."
+  },
+  "error_duplicate_code_header": {
+    "en": "Already Activated",
+    "fr": "Déjà activé"
+  },
+  "error_duplicate_code_body": {
+    "en": "You do not need to activate that code.",
+    "fr": "Vous n'avez pas besoin d'activer ce code."
+  },
+  "error_wrong_user_code_header": {
+    "en": "Invalid Code",
+    "fr": "Code invalide"
+  },
+  "error_wrong_user_code_body_1": {
+    "en": "To enter a user invite code, sign out and use that code to create a new account.",
+    "fr": "Pour saisir un code d'invitation, déconnectez-vous et utiliser ce code pour créer un nouveau compte."
+  },
+  "error_wrong_user_code_body_2": {
+    "en": "You will be prompted to link your account after entering your phone number.",
+    "fr": "Il vous sera demandé de lier votre compte après avoir saisi votre numéro de téléphone."
+  },
+  "error_session_expired_header": {
+    "en": "Session expired.",
+    "fr": "Session expirée."
+  },
+  "error_session_expired_body": {
+    "en": "Please sign in again.",
+    "fr": "Veuillez vous reconnecter."
+  },
+  "error_login_auth_header": {
+    "en": "Sign-in Failed",
+    "fr": "Échec de la connexion"
+  },
+  "error_login_auth_body": {
+    "en": "Ensure your username and password are correct.",
+    "fr": "Assurez-vous d'avoir bien saisi votre identifiant et votre mot de passe."
+  },
+  "error_login_network_header": {
+    "en": "Sign-in Failed",
+    "fr": "Échec de la connexion"
+  },
+  "error_login_network_body": {
+    "en": "A network error occurred. Try again.",
+    "fr": "Une erreur réseau s'est produite. Réessayez."
+  },
+  "error_network_header": {
+    "en": "Network Error",
+    "fr": "Erreur réseau"
+  },
+  "error_network_body": {
+    "en": "Ensure you're connected to the internet.",
+    "fr": "Assurez-vous d'être bien connecté à Internet."
+  },
+  "error_internal_header": {
+    "en": "Internal Error",
+    "fr": "Erreur interne"
+  },
+  "error_internal_body": {
+    "en": "Try submitting again. If the problem persists, please contact Scoutible Support.",
+    "fr": "Tentez un nouvel envoi. Si le problème persiste, contactez le service clicent Scoutible."
+  },
+  "error_unknown_header": {
+    "en": "Unknown Error",
+    "fr": "Erreur inconnue"
+  },
+  "error_unknown_body": {
+    "en": "Something went wrong. Please try again. If this problem persists, contact Scoutible for help.",
+    "fr": "Nous avons rencontré un problème. Veuillez réessayer. Si le problème persiste, contactez Scoutible pour obtenir de l'aide."
+  },
+  "error_email_taken_header": {
+    "en": "Email in Use",
+    "fr": "E-mail utilisé"
+  },
+  "error_email_taken_body": {
+    "en": "That email address is already taken.",
+    "fr": "Cette adresse e-mail est déjà utilisée."
+  },
+  "error_verify_email_header": {
+    "en": "Network Error",
+    "fr": "Erreur réseau"
+  },
+  "error_verify_email_body": {
+    "en": "There was a problem sending your confirmation email. Ensure you're connected to the internet.",
+    "fr": "Nous avons rencontré un problème lors de l'envoi de votre e-mail de confirmation. Assurez-vous d'être bien connecté à Internet."
+  },
+  "error_verify_phone_invalid_header": {
+    "en": "Invalid Phone Number",
+    "fr": "Numéro de téléphone invalide"
+  },
+  "error_verify_phone_invalid_body": {
+    "en": "Your confirmation message could not be sent. The phone number you entered is invalid.",
+    "fr": "Votre message de confirmation n'a pu être envoyé. Le numéro de téléphone que vous avez saisi est invalide."
+  },
+  "error_verify_phone_network_header": {
+    "en": "Network Error",
+    "fr": "Erreur réseau"
+  },
+  "error_verify_phone_network_body": {
+    "en": "There was a problem sending the message. Ensure you're connected to the internet.",
+    "fr": "Nous avons rencontré un problème lors de l'envoi du message. Assurez-vous d'être bien connecté à Internet."
+  },
+  "error_phone_code_invalid_header": {
+    "en": "Invalid Code",
+    "fr": "Code invalide"
+  },
+  "error_phone_code_invalid_body": {
+    "en": "The code you entered was incorrect.",
+    "fr": "Le code que vous avez saisi est incorrect."
+  },
+  "error_phone_code_expired_header": {
+    "en": "Code Expired",
+    "fr": "Code expiré"
+  },
+  "error_phone_code_expired_body": {
+    "en": "That code has expired. Use the 're-send' button below to get a new one.",
+    "fr": "Ce code a expiré. Utilisez le bouton « Envoyer à nouveau » ci-dessous pour en obtenir un autre."
+  },
+  "error_link_account_header": {
+    "en": "Account Error",
+    "fr": "Erreur de compte"
+  },
+  "error_link_account_body": {
+    "en": "Unable to sync your account. Please contact Scoutible for help.",
+    "fr": "Impossible de synchroniser votre compte. Veuillez contacter Scoutible pour obtenir de l'aide."
+  },
+  "error_get_user_header": {
+    "en": "Account Error",
+    "fr": "Erreur de compte"
+  },
+  "error_get_user_body": {
+    "en": "Unable to retrieve account info. Please contact Scoutible for help.",
+    "fr": "Impossible de récupérer les informations du compte. Veuillez contacter Scoutible pour obtenir de l'aide."
+  },
+  "error_network_retry_header": {
+    "en": "Network Error",
+    "fr": "Erreur réseau"
+  },
+  "error_network_retry_body": {
+    "en": "Ensure you're connected to the internet and try again.",
+    "fr": "Assurez-vous d'être connecté à Internet et réessayez."
+  },
+  "mainmenu_button_confirm_unlock": {
+    "en": "Awesome!",
+    "fr": "Génial !"
+  },
+  "mainmenu_button_confirm_play": {
+    "en": "Enter",
+    "fr": "Commencer"
+  },
+  "home_button_team": {
+    "en": "About My Team",
+    "fr": "À propos de mon équipe"
+  },
+  "castle_dialogue_button_continue": {
+    "en": "Tap Anywhere to Continue",
+    "fr": "Appuyez n'importe où pour continuer"
+  },
+  "castle_quest_warn_king": {
+    "en": "Warn the King of danger.",
+    "fr": "Avertissez le roi du danger."
+  },
+  "castle_quest_gather_info": {
+    "en": "Discover the name of the woman in blue.",
+    "fr": "Découvrez le nom de la femme en bleu."
+  },
+  "castle_quest_deliver_info": {
+    "en": "Tell the castle guard about the woman.",
+    "fr": "Informez le garde sur la femme."
+  },
+  "home_button_play_waiting": {
+    "en": "Wait for Download",
+    "fr": "Attente de téléchargement"
+  },
+  "login_demo_placeholder_dob": {
+    "en": "MM  DD  YYYY",
+    "fr": "MM  JJ  AAAA"
+  },
+  "login_dl_label_progress": {
+    "en": "Updating content . . .",
+    "fr": "Mise à jour du contenu"
+  },
+  "menu_subheader_1": {
+    "en": "In this adventure, no choice is a wrong choice.",
+    "fr": "Lors de cette aventure, aucun choix n'est mauvais en soi."
+  },
+  "menu_subheader_2": {
+    "en": "Your decisions will unlock your unique talent fingerprint.",
+    "fr": "Vos décisions permettrons d'établir votre empreinte de talent unique."
+  },
+  "team_label": {
+    "en": "Team",
+    "fr": "Team"
+  },
+  "team_1_title": {
+    "en": "Supernova",
+    "fr": "Supernova"
+  },
+  "team_1_description": {
+    "en": "You dream on an epic scale. You're a hard worker with the ability to rally people to work as hard as you do for a common cause. You have big ideas, and the brains to execute them.",
+    "fr": "Vous travaillez dur, et vous avez les capacités nécessaires pour entraîner les autres au service d'une cause commune. Vous avez de grandes idées et le cerveau pour les exécuter."
+  },
+  "team_1_tag_0": {
+    "en": "Visionary",
+    "fr": "Visionnaire"
+  },
+  "team_1_tag_1": {
+    "en": "Tireless",
+    "fr": "Infatigable"
+  },
+  "team_1_tag_2": {
+    "en": "Charismatic",
+    "fr": "Charismatique"
+  },
+  "team_2_title": {
+    "en": "Tycoon",
+    "fr": "Tycoon"
+  },
+  "team_2_description": {
+    "en": "Pushing hard for success and finding powerful ways to motivate people are where you excel. You're focused on the big picture and easily connect the dots on opportunities others may miss.",
+    "fr": "Vous excellez dans le recherche du succès et dans la motivation des gens. Vous vous concentrez moins sur les détails et les méthodes et plus sur les résultats."
+  },
+  "team_2_tag_0": {
+    "en": "Focused",
+    "fr": "Concentré"
+  },
+  "team_2_tag_1": {
+    "en": "Full Throttle",
+    "fr": "Énergique"
+  },
+  "team_2_tag_2": {
+    "en": "Magnetic",
+    "fr": "Magnétique"
+  },
+  "team_3_title": {
+    "en": "Voyager",
+    "fr": "Voyager"
+  },
+  "team_3_description": {
+    "en": "An idea is only as good as its execution, and you execute. You have the drive and intelligence to blaze new paths without needing assistance from others. You're a pioneer, and executing on your ideas is what motivates you.",
+    "fr": "Vous avez la motivation et l'acuité nécessaire à la création et à l'innovation. Vous travaillez très bien par vous-même, et vous êtes motivé par l'exécution de vos idées."
+  },
+  "team_3_tag_0": {
+    "en": "Inquisitive",
+    "fr": "Curieux"
+  },
+  "team_3_tag_1": {
+    "en": "Diligent",
+    "fr": "Consciencieux"
+  },
+  "team_3_tag_2": {
+    "en": "Independent",
+    "fr": "Indépendant"
+  },
+  "team_4_title": {
+    "en": "Olympic",
+    "fr": "Olympique"
+  },
+  "team_4_description": {
+    "en": "No one you know works as hard as you do to accomplish the tasks in front of you. No matter how long it takes, your drive and perseverance make you stand out from the crowd and propel you toward success.",
+    "fr": "Vous ne connaissez personne qui travaille aussi dur que vous pour accomplir vos tâches. Vous pouvez parfois prendre un peu plus de temps pour atteindre vos objectifs, mais c'est votre persévérance qui vous caractérise."
+  },
+  "team_4_tag_0": {
+    "en": "Sharp",
+    "fr": "Précis"
+  },
+  "team_4_tag_1": {
+    "en": "Industrious",
+    "fr": "Industrieux"
+  },
+  "team_4_tag_2": {
+    "en": "Loyal",
+    "fr": "Loyal"
+  },
+  "team_5_title": {
+    "en": "Zenith",
+    "fr": "Savant"
+  },
+  "team_5_description": {
+    "en": "You like to engage with others and have the intelligence and charisma to sway people to your line of thinking. You enjoy constantly expanding your knowledge of the world, and thrive when investing your time and talents toward meaningful projects.",
+    "fr": "Vous aimez parler aux gens et les influencer, mais à vos conditions. Vous avez l'intelligence nécessaire pour persuader autrui, mais vous n'êtes pas forcément inspiré par tous les projets ou toutes les causes que vous rencontrez."
+  },
+  "team_5_tag_0": {
+    "en": "Logical",
+    "fr": "Logique"
+  },
+  "team_5_tag_1": {
+    "en": "Assertive",
+    "fr": "Affirmatif"
+  },
+  "team_5_tag_2": {
+    "en": "Debator",
+    "fr": "Débatteur"
+  },
+  "team_6_title": {
+    "en": "Justice",
+    "fr": "Justice"
+  },
+  "team_6_description": {
+    "en": "You're the connector; you're the glue that binds the group together. Your confidence and open communication drives forward momentum, but you don't try to accomplish everything yourself. You're happy to let others shine too.",
+    "fr": "Vous êtes le connecteur ; la colle qui permet au projet de tenir debout. Vous facilitez la communication lorsque cela est nécessaire, mais vous n'essayez pas de tout accomplir par vous-même. Vous êtes conscient de vos limites et vous n'avez pas de problème à laisser les autres briller lorsqu'ils s'avère plus compétents sur un sujet."
+  },
+  "team_6_tag_0": {
+    "en": "Clever",
+    "fr": "Malin"
+  },
+  "team_6_tag_1": {
+    "en": "Efficient",
+    "fr": "Efficace"
+  },
+  "team_6_tag_2": {
+    "en": "Charmer",
+    "fr": "Charmeur"
+  },
+  "team_7_title": {
+    "en": "Prodigy",
+    "fr": "Prodige"
+  },
+  "team_7_description": {
+    "en": "You're blessed with uncommon intelligence and thrive when given the freedom to apply your interests and rare talents on your own terms. As a true self-starter, you deeply explore any challenge and execute your own solutions with confidence and ease.",
+    "fr": "Vous êtes intelligent et vous apprenez vite. Vous êtes expert de votre domaine. Vous n'avez pas besoin d'aide, et vous êtes parfaitement conscient de vos capacités."
+  },
+  "team_7_tag_0": {
+    "en": "Erudite",
+    "fr": "Érudit"
+  },
+  "team_7_tag_1": {
+    "en": "Thinker",
+    "fr": "Penseur"
+  },
+  "team_7_tag_2": {
+    "en": "Contrarian",
+    "fr": "Contradicteur"
+  },
+  "team_8_title": {
+    "en": "Maverick",
+    "fr": "Meute"
+  },
+  "team_8_description": {
+    "en": "You assess and take in your surroundings, then strike when the time is right. You're willing to go against the grain for what you believe in and are not easily swayed by social pressure or trends. You're a true original who approaches life with an open mind.",
+    "fr": "Les modes et la pression sociale ont peu d'influence sur vos centres d'intérêt, et vous êtes un vecteur de stabilité dans tous les environnements. Vous êtes détendu et vous vivez votre vie comme vous l'entendez."
+  },
+  "team_8_tag_0": {
+    "en": "Carefree",
+    "fr": "Insouciant"
+  },
+  "team_8_tag_1": {
+    "en": "Free Spirit",
+    "fr": "Esprit libre"
+  },
+  "team_8_tag_2": {
+    "en": "Lone Wolf",
+    "fr": "Loup solitaire"
+  },
+  "login_codeinput_button_back": {
+    "en": "Cancel",
+    "fr": "Annuler"
+  },
+  "login_verifyemail_button_back": {
+    "en": "Sign out",
+    "fr": "Déconnexion"
+  },
+  "login_button_back": {
+    "en": "◀ Back",
+    "fr": "◀ Retour"
+  },
+  "login_ac_label_pronoun": {
+    "en": "How should we refer to you?"
+  },
+  "login_ac_label_email_2": {
+    "en": "Is this the email you would like to verify?"
+  },
+  "login_ac_extra_1": {
+    "en": "YOUR MISSION"
+  },
+  "login_ac_extra_2": {
+    "en": "In this adventure..."
+  },
+  "login_ac_extra_3": {
+    "en": "No choice is a wrong choice."
+  },
+  "login_ac_extra_4": {
+    "en": "Zero gaming experience is required."
+  },
+  "login_ac_extra_5": {
+    "en": "Your decisions inside the game world uncover your essential attributes, such as creativity, curiosity and grit. The resulting qualities tell a richer story about you than ever possible before."
+  },
+  "login_ac_extra_6": {
+    "en": "OUR MISSION"
+  },
+  "login_ac_extra_7": {
+    "en": "You were born to do something great."
+  },
+  "login_ac_extra_8": {
+    "en": "Scoutible exists to help everyone find and fulfill their purpose in the world."
+  },
+  "login_ac_extra_9": {
+    "en": "At the end of this experience, you'll unlock your spot on a team of people with similar strengths and see your professional superpowers."
+  },
+  "login_ac_button_continue_1": {
+    "en": "Mission Accepted"
+  },
+  "login_ac_button_continue_2": {
+    "en": "Let's Do This!"
+  },
+  "login_ac_button_continue_3": {
+    "en": "Sign Up"
+  },
+  "login_ac_button_continue_4": {
+    "en": "Send Verification"
+  },
+  "login_verifyemail_body_1": {
+    "en": "Make sure to check SPAM and, if in Gmail, try selecting “All Mail” to bypass inbox filters.\n\nContact support@scoutible.com if you have issues."
+  },
+  "login_verifyemail_body_2": {
+    "en": "Reopen the app once verified."
+  },
+  "login_senddata_success_2_nojob": {
+    "en": "Based on your gameplay, you've been scouted to a team of people like you! You've also unlocked your Strengths Resume, which details your unique talents in Work, Education, and Self. Share your results too!"
+  },
+  "home_button_all_teams": {
+    "en": "View All Teams"
+  },
+  "home_button_share": {
+    "en": "Share my Team"
+  },
+  "home_button_profile": {
+    "en": "See my Strengths"
+  },
+  "home_button_profile_notice": {
+    "en": "This will open in a web browser."
+  },
+  "home_button_play_resume": {
+    "en": "Continue Journey"
+  },
+  "home_recipients_empty": {
+    "en": "If an employer invited you using their invitation site, enter the code here to share your profile with them."
+  },
+  "home_begin_audio_header": {
+    "en": "SOUND ON"
+  },
+  "home_begin_audio_body": {
+    "en": "Turn audio on. Then enter the game world."
+  },
+  "home_begin_focus_header": {
+    "en": "FOCUS"
+  },
+  "home_begin_focus_body": {
+    "en": "Play somewhere quiet, where you won't be rushed or disturbed for at least 20 minutes."
+  },
+  "home_team_locked": {
+    "en": "Play to Discover Yourself"
+  },
+  "home_profile_locked": {
+    "en": "Strengths Resume"
+  },
+  "home_profile_locked_label": {
+    "en": "Created after you play the game"
+  },
+  "home_profile_unlocked": {
+    "en": "unique strengths"
+  },
+  "home_profile_unlocked_traits": {
+    "en": "professional superpowers"
+  },
+  "pronoun_male": {
+    "en": "he/him",
+    "fr": "il/le"
+  },
+  "pronoun_female": {
+    "en": "she/her",
+    "fr": "elle/la"
+  },
+  "pronoun_neutral": {
+    "en": "they/them",
+    "fr": "on"
+  },
+  "pronoun_decline": {
+    "en": "Rather not say",
+    "fr": "Je ne souhaite pas répondre"
+  },
+  "share_team_title": {
+    "en": "Discover your professional superpowers."
+  },
+  "share_team_description": {
+    "en": "I got {team}. Your turn."
+  },
+  "login_codeinput_inputlabel": {
+    "en": "Enter your code here:"
+  },
+  "home_profile_unlocking": {
+    "en": "Generating Strengths Resume..."
+  },
+  "home_profile_unlocked_prefix": {
+    "en": "Unlocked"
+  },
+  "pronoun_placeholder": {
+    "en": "Pronouns"
+  },
+  "login_ac_about_header": {
+    "en": "How it Works"
+  },
+  "login_ac_about_body": {
+    "en": "Research shows that our cognitive and personality strengths are the most powerful predictors of fit and happiness. However, most people don’t know their own abilities or how to communicate them!  This technology, developed by Harvard and Stanford scientists, observes your choices and interactions in the game world to uncover your professional superpowers, such as creativity, curiosity, and grit.\n\nScoutible was built to empower anyone to discover their purpose: the intersection of what you’re great at (strengths), what you love (passions), and what the world needs (work)."
+  },
+  "login_ac_button_about": {
+    "en": "How does Scoutible work?"
+  },
+  "castle_title_instructions_1": {
+    "en": "Remember"
+  },
+  "castle_title_instructions_2": {
+    "en": "In this game, there are no wrong choices."
+  },
+  "castle_title_instructions_3": {
+    "en": "Be your true self"
+  },
+  "castle_title_instructions_4": {
+    "en": "Respond honestly and spontaneously, and have fun!"
+  },
+  "castle_button_title_continue_1": {
+    "en": "Continue"
+  },
+  "castle_button_title_continue_2": {
+    "en": "Sounds Good!"
+  },
+  "login_ac_button_about_close": {
+    "en": "Close"
+  },
+  "login_placeholder_password_2": {
+    "en": "Confirm Password"
+  },
+  "home_begin_main_header": {
+    "en": "It's Game Time"
+  },
+  "login_ac_about_subheader": {
+    "en": "The Purpose Formula"
+  },
+  "share_team_native_header": {
+    "en": "Share my Team"
+  },
+  "login_ac_label_terms_static": {
+    "en": "By signing up, you agree to Scoutible's Terms of Use and Privacy Policy."
+  }
+}
