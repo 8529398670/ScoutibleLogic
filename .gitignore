@@ -1,0 +1,8 @@
+# Regenerated from the APK by tools/1_unzip_and_dump.ps1 and tools/2_export_assets.ps1 (about 1.2 GB)
+/extracted/apk/
+/extracted/unity/
+/extracted/primary/
+
+# Python caches written by the tools
+__pycache__/
+*.pyc

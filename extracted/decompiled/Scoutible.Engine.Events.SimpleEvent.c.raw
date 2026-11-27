@@ -1,0 +1,32 @@
+// Decompiled from libil2cpp.so (arm64) with Ghidra 12.2 + Il2CppDumper symbols
+// Class: Scoutible.Engine.Events.SimpleEvent
+
+// 00b26fac  Scoutible.Engine.Events.SimpleEvent$$.ctor
+//   void Scoutible_Engine_Events_SimpleEvent___ctor (Scoutible_Engine_Events_SimpleEvent_o* __this, const MethodInfo* method);
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* WARNING: Unknown calling convention -- yet parameter storage is locked */
+
+void Scoutible_Engine_Events_SimpleEvent___ctor(long __this,long method)
+
+{
+  undefined8 uVar1;
+  
+  *(undefined8 *)(__this + 0x28) = 0;
+  if ((bRam0000000001adb0aa & 1) == 0) {
+    func_0x00876ab4(0x51a0,0);
+    bRam0000000001adb0aa = 1;
+  }
+  *(undefined1 *)(__this + 0x20) = 1;
+  System_Object___ctor(__this,0);
+  uVar1 = func_0x00876b7c(_UnityEngine_Events_InvokableCallList_TypeInfo);
+  UnityEngine_Events_InvokableCallList___ctor();
+  *(undefined8 *)(__this + 0x10) = uVar1;
+  uVar1 = func_0x00876b7c(_UnityEngine_Events_PersistentCallGroup_TypeInfo);
+  UnityEngine_Events_PersistentCallGroup___ctor();
+  *(undefined8 *)(__this + 0x18) = uVar1;
+  return;
+}
+
+
+

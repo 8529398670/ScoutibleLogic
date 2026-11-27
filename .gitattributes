@@ -1,0 +1,20 @@
+# Keep LF in the repo and the working copy (overrides Git for Windows' core.autocrlf=true)
+* text=auto eol=lf
+# Windows scripts stay CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary files: never touch line endings
+*.so binary
+*.dat binary
+*.glb binary
+*.png binary
+*.ogg binary
+*.ttf binary
+*.otf binary
+*.unity3d binary
+*.resource binary
+
+# The original APK is stored in Git LFS (GitHub rejects files over 100 MB)
+*.apk filter=lfs diff=lfs merge=lfs -text

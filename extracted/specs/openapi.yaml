@@ -1,0 +1,546 @@
+openapi: 3.0.3
+info:
+  title: Scoutible API (as used by the Scoutible 2.0.3 mobile client)
+  version: "2.0.3-client-contract"
+  description: |
+    Recovered from the decompiled Unity/IL2CPP client. No live server was contacted.
+    Only fields the client sends or reads are listed. Schemas allow additional properties.
+    See API.md (same folder) for flows, retry rules, error-to-UI mapping and citations.
+    Items marked "(inferred)" were not read literally from code.
+    Endpoints tagged "dormant" exist in the client, but no 2.0.3 code path reaches them.
+servers:
+  - url: https://main-api-dot-scoutible-app.appspot.com/api/v1
+    description: Production (URLManager._urlPrefixPublic, the only prefix the client selects at startup)
+  - url: https://main-api-dot-scoutible-staging.appspot.com/api/v1
+    description: Staging (serialized, unused unless typed into the dev panel)
+  - url: https://lab-api.scoutible.com/api/v1
+    description: Lab (dev-panel preset)
+  - url: https://api.scoutible.com/api/v1
+    description: Dev-panel preset
+  - url: https://staging-api.scoutible.com/api/v1
+    description: Dev-panel preset
+  - url: https://dev-api.scoutible.com/api/v1
+    description: Dev-panel preset
+
+tags:
+  - name: config
+  - name: auth
+  - name: user
+  - name: invite
+  - name: verification
+  - name: results
+  - name: events
+  - name: dormant
+
+components:
+  securitySchemes:
+    ScoutibleToken:
+      type: apiKey
+      in: header
+      name: X-Scoutible-Access-Token
+      description: |
+        Opaque access token. Returned as `access_token` by /auth, /auth/sso, /invite/register,
+        /user/link-account and the invite-code lookup. Persisted on device in <persistentDataPath>/auth.gd.
+  schemas:
+    AccessTokenResponse:
+      type: object
+      required: [access_token]
+      properties:
+        access_token: { type: string }
+    Names:
+      type: object
+      properties:
+        first: { type: string }
+        last: { type: string }
+    User:
+      type: object
+      description: Response of GET /users/~ (ScoutibleUser.PopulateFromJSON).
+      required: [id]
+      properties:
+        id: { type: string, description: "Read with .Value. Used in /user/.../{id} paths and as event user_id." }
+        names: { $ref: '#/components/schemas/Names' }
+        email: { type: string }
+        accepted_tos: { type: boolean, description: "false -> ToS update screen" }
+        is_employee: { type: boolean }
+        is_applicant: { type: boolean }
+        isDashboardUser: { type: boolean }
+        is_personal: { type: boolean, description: "optional; false if absent" }
+        verified_email: { type: boolean, description: "false -> verify-email screen and polling" }
+        verified_phone: { type: boolean }
+        has_existing_account: { type: boolean }
+        has_linked_account: { type: boolean, description: "needsLinkAccount = has_existing_account && !has_linked_account" }
+        pronoun: { type: string, nullable: true }
+        language: { type: string, description: "UI language code, e.g. en, fr. Empty -> keep current UI language" }
+        phone: { type: string, description: "\"5050505\" forces verified_phone=true on the client" }
+    Org:
+      type: object
+      properties:
+        name: { type: string }
+    Job:
+      type: object
+      nullable: true
+      properties:
+        title: { type: string }
+    InviteCodeInfo:
+      type: object
+      description: Response of GET /invite/codes/{code}.
+      properties:
+        id: { type: string, description: "Top-level id; compared with the current user id on the logged-in path (see API.md 2.9)" }
+        org: { $ref: '#/components/schemas/Org' }
+        job: { $ref: '#/components/schemas/Job' }
+        user:
+          type: object
+          nullable: true
+          description: Present when the code was issued to a specific person (invited flow).
+          properties:
+            id: { type: string }
+            email: { type: string }
+            accepted_tos: { type: boolean }
+            names: { $ref: '#/components/schemas/Names' }
+        access_token:
+          type: string
+          description: Invited flow only. Used as X-Scoutible-Access-Token for POST /users/~, then kept as the session token.
+    SuccessFlag:
+      type: object
+      properties:
+        success: { type: boolean }
+    ScoresResponse:
+      type: object
+      description: Response of GET /scores/users/~. Cached on device as <uid>_launcher_team_info.
+      properties:
+        progress: { type: number, description: "0-100. >99 marks Minefield complete, >49 marks Castle complete." }
+        team:
+          type: object
+          nullable: true
+          description: null/missing -> the client re-requests immediately until present.
+          properties:
+            id: { type: integer, minimum: 1, maximum: 8, description: "Selects localization keys team_{id}_title/_description/_tag_{n} and the icon" }
+    EventEnvelope:
+      type: object
+      required: [user_id, message_id, events]
+      properties:
+        user_id: { type: string }
+        message_id: { type: integer, description: "Per-device counter (PlayerPrefs nextMessageID); resent unchanged on retry" }
+        events:
+          type: array
+          items:
+            type: object
+            description: Payloads are documented in extracted/data/event_catalog.md.
+            properties:
+              event_type: { type: string }
+              scene: { type: string }
+              timestamp: { type: string }
+              value: {}
+              aux: {}
+
+paths:
+  /games/launcher/config:
+    get:
+      tags: [config]
+      summary: Minimum client version check (first request at app start)
+      description: |
+        No auth header. The client reads only the key for its platform.
+        Version strings must have the same number of dot-separated parts as "2.0.3",
+        or the client treats the build as outdated and forces an update.
+        404 fails at once (stuck on spinner); other failures retry every 1 s forever.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  min_version_android: { type: string, example: "2.0.3" }
+                  min_version_ios: { type: string, example: "2.0.3" }
+
+  /auth:
+    post:
+      tags: [auth]
+      summary: Email/password sign-in, or token refresh when the body is empty
+      description: |
+        (a) Form login: application/x-www-form-urlencoded username & password, no token.
+        (b) Startup refresh: no body, X-Scoutible-Access-Token = stored token.
+        Only HTTP 200 counts as success. Any other status clears the stored token.
+      security: [ {}, { ScoutibleToken: [] } ]
+      requestBody:
+        required: false
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                username: { type: string, description: "email as typed" }
+                password: { type: string }
+      responses:
+        "200":
+          description: Signed in. The client then calls GET /users/~.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccessTokenResponse' }
+        default:
+          description: "Any non-200 -> UI error_login_auth_* (or error_session_expired_* at startup)"
+
+  /auth/sso:
+    post:
+      tags: [auth]
+      summary: Social sign-in / sign-up (Google, Facebook, Apple via Firebase)
+      description: |
+        No auth header. 400/401/500 fail at once (401 -> "<Provider> did not accept the sign-in request");
+        other failures retry up to 5 times, 1 s apart. Only access_token is read; the client then calls GET /users/~.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sso_provider, sso_id, sso_credentials, user]
+              properties:
+                sso_provider:
+                  type: string
+                  enum: [google, facebook, firebase, apple]
+                  description: "apple = dead code path in 2.0.3; Apple sign-in is sent as firebase"
+                sso_id: { type: string, description: "Google user id / Facebook Graph id / Firebase uid" }
+                sso_credentials:
+                  type: object
+                  properties:
+                    id_token: { type: string, description: "google (Google ID token, aud = 527032664416-crav6sk8o37d8cfdbcgc0f4475ovjgsm.apps.googleusercontent.com) or firebase (Firebase ID token)" }
+                    user_token: { type: string, description: "facebook (FB access token, inferred) or apple" }
+                user:
+                  type: object
+                  properties:
+                    email: { type: string }
+                    name: { type: string, description: "display name; Facebook: first + ' ' + last" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccessTokenResponse' }
+        "401":
+          description: Provider token rejected
+
+  /users/~:
+    get:
+      tags: [user]
+      summary: Current user profile
+      security: [ { ScoutibleToken: [] } ]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+    post:
+      tags: [user]
+      summary: Modify current user (language change, invited-account password, phone)
+      description: |
+        Sent as POST with a raw JSON body (built with UnityWebRequest.Put, then the method is changed to POST).
+        Uses: {"language"} when the user changes language (10 attempts, 3 s cooldown);
+        {"pronoun"?,"password","language"} to complete an invited account, sent with the access_token from the invite-code
+        response as X-Scoutible-Access-Token; {"phone"} from the phone panel (dormant).
+        The response body is ignored. Any 2xx is success.
+      security: [ { ScoutibleToken: [] } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                language: { type: string }
+                password: { type: string }
+                pronoun: { type: string }
+                phone: { type: string }
+      responses:
+        "200": { description: OK (body ignored) }
+
+  /invite/register:
+    post:
+      tags: [invite, auth]
+      summary: Create an account with email and password
+      description: |
+        No auth header. The invite code is NOT sent. 400 -> "Email in Use"; 500 fails at once;
+        other failures retry up to 10 times. After success the client calls POST /user/tos/{id}
+        and POST /user/send-email-verification.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user:
+                  type: object
+                  properties:
+                    name: { $ref: '#/components/schemas/Names' }
+                    pronoun: { type: string }
+                    email: { type: string }
+                    password: { type: string, minLength: 6 }
+                    language: { type: string }
+      responses:
+        "200":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  access_token: { type: string }
+                  user:
+                    type: object
+                    properties:
+                      id: { type: string }
+                      email: { type: string }
+                      names: { $ref: '#/components/schemas/Names' }
+        "400": { description: Email already taken }
+
+  /invite/codes/{code}:
+    get:
+      tags: [invite]
+      summary: Look up an invite code
+      description: No auth header (Content-Type application/json is still set). 404 -> "Invalid Code"; up to 3 attempts.
+      parameters:
+        - { name: code, in: path, required: true, schema: { type: string, pattern: "^[A-Z0-9]+$" }, description: "letters/digits, uppercased, not URL-encoded" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/InviteCodeInfo' }
+        "404": { description: Unknown code }
+
+  /invite/accept:
+    post:
+      tags: [invite]
+      summary: Attach an invite code to the signed-in user
+      security: [ { ScoutibleToken: [] } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string }
+      responses:
+        "200": { description: OK (body ignored) }
+
+  /user/tos/{userId}:
+    post:
+      tags: [user]
+      summary: Record terms-of-service acceptance
+      description: No request body. The response is ignored, with no handlers (5 attempts). {userId} is the user id, not a ToS version.
+      security: [ { ScoutibleToken: [] } ]
+      parameters:
+        - { name: userId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: OK }
+
+  /user/send-email-verification:
+    post:
+      tags: [verification]
+      summary: Send (or resend) the email verification message
+      description: No auth header. Failure -> error_verify_email_*. Up to 3 attempts.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: { type: string }
+                user: { type: string, description: user id }
+      responses:
+        "200": { description: OK (body ignored) }
+
+  /user/verify-email:
+    get:
+      tags: [verification]
+      summary: Poll whether the email is verified (every 2 s while the screen is open)
+      description: No auth header. The email is inserted with String.Format and is not URL-encoded.
+      parameters:
+        - { name: email, in: query, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SuccessFlag' }
+
+  /users/{userId}/jobapps:
+    get:
+      tags: [results]
+      summary: Organisations/jobs that will receive this user's results (Home "recipients")
+      description: Retries forever. Cached on device as <uid>_launcher_recipients_info.
+      security: [ { ScoutibleToken: [] } ]
+      parameters:
+        - { name: userId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  elems:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        code: { type: string }
+                        org: { $ref: '#/components/schemas/Org' }
+                        job: { $ref: '#/components/schemas/Job' }
+
+  /scores/users/~:
+    get:
+      tags: [results]
+      summary: Progress and final team for the current user
+      description: |
+        Used for progress (404 = no scores yet -> progress 0; other errors retry forever)
+        and for final results (polled with no delay until `team` is non-null).
+      security: [ { ScoutibleToken: [] } ]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ScoresResponse' }
+              example: { progress: 100, team: { id: 3 } }
+        "404": { description: No scores yet }
+
+  /games/launcher/events:
+    post:
+      tags: [events]
+      summary: Upload a batch of gameplay/behaviour events
+      description: |
+        No auth header. 2xx -> message dequeued. 400 -> message dropped by the client.
+        Anything else -> resent later with the same message_id, so the server should be idempotent on (user_id, message_id).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EventEnvelope' }
+      responses:
+        "200":
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message_id: { type: integer, description: "Echo of the received id (only logged by the client)" }
+        "400":
+          description: Rejected permanently
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: { type: string, description: logged only }
+
+  /user/demodata/{userId}:
+    post:
+      tags: [dormant, user]
+      summary: Submit demographics (panel unreachable in 2.0.3)
+      security: [ { ScoutibleToken: [] } ]
+      parameters:
+        - { name: userId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                dob: { type: string, description: "YYYY-MM-DD, or empty" }
+                ethnicity: { type: string, description: "visible dropdown text, or empty" }
+                gender: { type: string, description: "visible dropdown text, or empty" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SuccessFlag' }
+
+  /user/send-phone-verification:
+    post:
+      tags: [dormant, verification]
+      summary: Send an SMS verification code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                phone: { type: string }
+                user: { type: string, description: user id }
+      responses:
+        "200": { description: OK (body ignored) }
+        "400": { description: Invalid phone number }
+
+  /user/verify-phone:
+    post:
+      tags: [dormant, verification]
+      summary: Check the SMS code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                code: { type: string }
+                phone: { type: string }
+                user: { type: string }
+      responses:
+        "200":
+          description: Result (business errors are reported in the body)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  has_existing_account: { type: boolean }
+                  error_message: { type: string, description: "client looks for the substrings 'Invalid' or 'Expired'" }
+
+  /user/link-account:
+    post:
+      tags: [dormant, auth]
+      summary: Link this account to an existing account with the same phone
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                phone: { type: string }
+                user: { type: string }
+      responses:
+        "200":
+          description: Result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  access_token: { type: string, description: "replaces the session token; the client then calls GET /users/~" }
+
+  /users/{userId}/job:
+    get:
+      tags: [dormant]
+      summary: Defined in URLManager (GetJobHistoryURL) but never called in 2.0.3
+      deprecated: true
+      parameters:
+        - { name: userId, in: path, required: true, schema: { type: string } }
+      responses:
+        default: { description: Unknown }
+
+# Not part of this API (see API.md 2.20): asset bundles are plain GETs from
+#   https://storage.googleapis.com/scoutible/game/enterprise/2.0.3/<Android|iOS>/{Android|iOS (manifest), minefield_scenes, castle_scenes, localization}

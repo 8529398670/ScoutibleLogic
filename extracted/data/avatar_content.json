@@ -1,0 +1,578 @@
+{
+ "poses": [
+  {
+   "id": "male_relaxed",
+   "gender": "male"
+  },
+  {
+   "id": "male_flex",
+   "gender": "male"
+  },
+  {
+   "id": "male_sterncross",
+   "gender": "male"
+  },
+  {
+   "id": "male_coquette",
+   "gender": "male"
+  },
+  {
+   "id": "female_relaxed",
+   "gender": "female"
+  },
+  {
+   "id": "female_aggressiveflirt",
+   "gender": "female"
+  },
+  {
+   "id": "female_sorority",
+   "gender": "female"
+  },
+  {
+   "id": "female_flex",
+   "gender": "female"
+  },
+  {
+   "id": "female_shy",
+   "gender": "female"
+  },
+  {
+   "id": "female_apollo",
+   "gender": "female"
+  },
+  {
+   "id": "female_sterncross",
+   "gender": "female"
+  },
+  {
+   "id": "male_stevejobs",
+   "gender": "male"
+  },
+  {
+   "id": "male_aggressiveflirt",
+   "gender": "male"
+  }
+ ],
+ "eyes": [
+  {
+   "id": "female_upper_smile",
+   "blendShapeName": "Upper_Smile",
+   "gender": "female"
+  },
+  {
+   "id": "female_upper_grin",
+   "blendShapeName": "Upper_Grin",
+   "gender": "female"
+  },
+  {
+   "id": "female_upper_quizical",
+   "blendShapeName": "Upper_Quizical",
+   "gender": "female"
+  },
+  {
+   "id": "female_upper_ducklips",
+   "blendShapeName": "Upper_DuckLips",
+   "gender": "female"
+  },
+  {
+   "id": "female_upper_pursedLips",
+   "blendShapeName": "Upper_PursedLips",
+   "gender": "female"
+  },
+  {
+   "id": "female_upper_snarl",
+   "blendShapeName": "Upper_Snarl",
+   "gender": "female"
+  },
+  {
+   "id": "female_upper_puppy",
+   "blendShapeName": "Upper_Puppy",
+   "gender": "female"
+  },
+  {
+   "id": "male_upper_smile",
+   "blendShapeName": "Upper_Smile",
+   "gender": "male"
+  },
+  {
+   "id": "male_upper_pursedlips",
+   "blendShapeName": "Upper_PursedLips",
+   "gender": "male"
+  },
+  {
+   "id": "male_upper_quizical",
+   "blendShapeName": "Upper_Quizical",
+   "gender": "male"
+  },
+  {
+   "id": "male_upper_ducklips",
+   "blendShapeName": "Upper_Ducklips",
+   "gender": "male"
+  },
+  {
+   "id": "male_upper_snarl",
+   "blendShapeName": "Upper_Snarl",
+   "gender": "male"
+  }
+ ],
+ "mouths": [
+  {
+   "id": "female_lower_basis",
+   "blendShapeName": "Lower_Basis",
+   "gender": "female"
+  },
+  {
+   "id": "female_lower_smile",
+   "blendShapeName": "Lower_Smile",
+   "gender": "female"
+  },
+  {
+   "id": "female_lower_grin",
+   "blendShapeName": "Lower_Grin",
+   "gender": "female"
+  },
+  {
+   "id": "female_lower_ducklips",
+   "blendShapeName": "Lower_DuckLips",
+   "gender": "female"
+  },
+  {
+   "id": "female_lower_pursedlips",
+   "blendShapeName": "Lower_PursedLips",
+   "gender": "female"
+  },
+  {
+   "id": "female_lower_quizical",
+   "blendShapeName": "Lower_Quizical",
+   "gender": "female"
+  },
+  {
+   "id": "male_lower_basis",
+   "blendShapeName": "Lower_Basis",
+   "gender": "male"
+  },
+  {
+   "id": "male_lower_smile",
+   "blendShapeName": "Lower_Smile",
+   "gender": "male"
+  },
+  {
+   "id": "male_lower_grin",
+   "blendShapeName": "Lower_Grin",
+   "gender": "male"
+  },
+  {
+   "id": "male_lower_ducklips",
+   "blendShapeName": "Lower_DuckLips",
+   "gender": "male"
+  },
+  {
+   "id": "male_lower_pursedlips",
+   "blendShapeName": "Lower_PursedLips",
+   "gender": "male"
+  },
+  {
+   "id": "male_lower_quizical",
+   "blendShapeName": "Lower_Quizical",
+   "gender": "male"
+  }
+ ],
+ "items": [
+  {
+   "id": "female_haircut_basic",
+   "name": "female_haircut_basic",
+   "category": "Hair",
+   "gender": "female",
+   "colors": [
+    "#1a1310",
+    "#8d211a",
+    "#b69d5b",
+    "#1fb1d7"
+   ]
+  },
+  {
+   "id": "female_haircut_bun",
+   "name": "female_haircut_bun",
+   "category": "Hair",
+   "gender": "female",
+   "colors": [
+    "#1a1310",
+    "#8d211a",
+    "#b69d5b",
+    "#1fb1d7"
+   ]
+  },
+  {
+   "id": "female_haircut_chace",
+   "name": "female_haircut_chace",
+   "category": "Hair",
+   "gender": "female",
+   "colors": [
+    "#1a1310",
+    "#8d211a",
+    "#b69d5b",
+    "#1fb1d7"
+   ]
+  },
+  {
+   "id": "female_haircut_fashion",
+   "name": "female_haircut_fashion",
+   "category": "Hair",
+   "gender": "female",
+   "colors": [
+    "#1a1310",
+    "#8d211a",
+    "#b69d5b",
+    "#1fb1d7"
+   ]
+  },
+  {
+   "id": "female_haircut_ponytail_long",
+   "name": "female_haircut_ponytail_long",
+   "category": "Hair",
+   "gender": "female",
+   "colors": [
+    "#1a1310",
+    "#8d211a",
+    "#b69d5b",
+    "#1fb1d7"
+   ]
+  },
+  {
+   "id": "female_haircut_ponytail_short",
+   "name": "female_haircut_ponytail_short",
+   "category": "Hair",
+   "gender": "female",
+   "colors": [
+    "#1a1310",
+    "#8d211a",
+    "#b69d5b",
+    "#1fb1d7"
+   ]
+  },
+  {
+   "id": "female_haircut_short1",
+   "name": "female_haircut_short1",
+   "category": "Hair",
+   "gender": "female",
+   "colors": [
+    "#1a1310",
+    "#8d211a",
+    "#b69d5b",
+    "#1fb1d7"
+   ]
+  },
+  {
+   "id": "female_haircut_short2",
+   "name": "female_haircut_short2",
+   "category": "Hair",
+   "gender": "female",
+   "colors": [
+    "#1a1310",
+    "#8d211a",
+    "#b69d5b",
+    "#1fb1d7"
+   ]
+  },
+  {
+   "id": "female_hoodie_unzipped",
+   "name": "female_hoodie_unzipped",
+   "category": "Shirt",
+   "gender": "female",
+   "colors": [
+    "#f8f8f8",
+    "#1d1f20",
+    "#ff890b",
+    "#176861"
+   ]
+  },
+  {
+   "id": "female_tanktop",
+   "name": "female_tanktop",
+   "category": "Shirt",
+   "gender": "female",
+   "colors": [
+    "#f8f8f8",
+    "#1d1f20",
+    "#ff890b",
+    "#176861"
+   ]
+  },
+  {
+   "id": "female_tanktop_white_blackstraps",
+   "name": "female_tanktop_white_blackstraps",
+   "category": "Shirt",
+   "gender": "female",
+   "colors": [
+    "#f8f8f8",
+    "#1d1f20",
+    "#ff890b",
+    "#176861"
+   ]
+  },
+  {
+   "id": "female_jeans",
+   "name": "female_jeans",
+   "category": "Pants",
+   "gender": "female",
+   "colors": [
+    "#ffffff",
+    "#21292e",
+    "#b4a87f",
+    "#db3c29"
+   ]
+  },
+  {
+   "id": "female_shorts",
+   "name": "female_shorts",
+   "category": "Pants",
+   "gender": "female",
+   "colors": [
+    "#ffffff",
+    "#21292e",
+    "#b4a87f",
+    "#db3c29"
+   ]
+  },
+  {
+   "id": "female_skirt",
+   "name": "female_skirt",
+   "category": "Pants",
+   "gender": "female",
+   "colors": [
+    "#ffffff",
+    "#21292e",
+    "#b4a87f",
+    "#db3c29"
+   ]
+  },
+  {
+   "id": "female_tights_pulledup",
+   "name": "female_tights_pulledup",
+   "category": "Pants",
+   "gender": "female",
+   "colors": [
+    "#ffffff",
+    "#21292e",
+    "#b4a87f",
+    "#db3c29"
+   ]
+  },
+  {
+   "id": "female_shoes_low",
+   "name": "female_shoes_low",
+   "category": "Shoes",
+   "gender": "female",
+   "colors": [
+    "#ffffff",
+    "#21292e",
+    "#1fb1d7",
+    "#db3c29"
+   ]
+  },
+  {
+   "id": "female_shoes_tall",
+   "name": "female_shoes_tall",
+   "category": "Shoes",
+   "gender": "female",
+   "colors": [
+    "#ffffff",
+    "#21292e",
+    "#1fb1d7",
+    "#db3c29"
+   ]
+  },
+  {
+   "id": "male_haircut_basic",
+   "name": "male_haircut_basic",
+   "category": "Hair",
+   "gender": "male",
+   "colors": [
+    "#1a1310",
+    "#8d211a",
+    "#b69d5b",
+    "#1fb1d7"
+   ]
+  },
+  {
+   "id": "male_haircut_bold",
+   "name": "male_haircut_bold",
+   "category": "Hair",
+   "gender": "male",
+   "colors": [
+    "#1a1310",
+    "#8d211a",
+    "#b69d5b",
+    "#1fb1d7"
+   ]
+  },
+  {
+   "id": "male_haircut_drifter",
+   "name": "male_haircut_drifter",
+   "category": "Hair",
+   "gender": "male",
+   "colors": [
+    "#1a1310",
+    "#8d211a",
+    "#b69d5b",
+    "#1fb1d7"
+   ]
+  },
+  {
+   "id": "male_haircut_funky",
+   "name": "male_haircut_funky",
+   "category": "Hair",
+   "gender": "male",
+   "colors": [
+    "#1a1310",
+    "#8d211a",
+    "#b69d5b",
+    "#1fb1d7"
+   ]
+  },
+  {
+   "id": "male_haircut_kungfu",
+   "name": "male_haircut_kungfu",
+   "category": "Hair",
+   "gender": "male",
+   "colors": [
+    "#1a1310",
+    "#8d211a",
+    "#b69d5b",
+    "#1fb1d7"
+   ]
+  },
+  {
+   "id": "male_haircut_mohawk",
+   "name": "male_haircut_mohawk",
+   "category": "Hair",
+   "gender": "male",
+   "colors": [
+    "#1a1310",
+    "#8d211a",
+    "#b69d5b",
+    "#1fb1d7"
+   ]
+  },
+  {
+   "id": "male_hoodie1",
+   "name": "male_hoodie1",
+   "category": "Shirt",
+   "gender": "male",
+   "colors": [
+    "#f8f8f8",
+    "#1d1f20",
+    "#ff890b",
+    "#176861"
+   ]
+  },
+  {
+   "id": "male_tanktop",
+   "name": "male_tanktop",
+   "category": "Shirt",
+   "gender": "male",
+   "colors": [
+    "#f8f8f8",
+    "#1d1f20",
+    "#ff890b",
+    "#176861"
+   ]
+  },
+  {
+   "id": "male_tshirt",
+   "name": "male_tshirt",
+   "category": "Shirt",
+   "gender": "male",
+   "colors": [
+    "#f8f8f8",
+    "#1d1f20",
+    "#ff890b",
+    "#176861"
+   ]
+  },
+  {
+   "id": "male_suit",
+   "name": "male_suit",
+   "category": "Shirt",
+   "gender": "male",
+   "colors": [
+    "#f8f8f8",
+    "#1d1f20",
+    "#ff890b",
+    "#145b55"
+   ]
+  },
+  {
+   "id": "male_suit_pants",
+   "name": "male_suit_pants",
+   "category": "Pants",
+   "gender": "male",
+   "colors": [
+    "#ffffff",
+    "#21292e",
+    "#b4a87f",
+    "#db3c29"
+   ]
+  },
+  {
+   "id": "male_jeans",
+   "name": "male_jeans",
+   "category": "Pants",
+   "gender": "male",
+   "colors": [
+    "#ffffff",
+    "#21292e",
+    "#b4a87f",
+    "#db3c29"
+   ]
+  },
+  {
+   "id": "male_sweatpants",
+   "name": "male_sweatpants",
+   "category": "Pants",
+   "gender": "male",
+   "colors": [
+    "#ffffff",
+    "#21292e",
+    "#b4a87f",
+    "#db3c29"
+   ]
+  },
+  {
+   "id": "male_shorts",
+   "name": "male_shorts",
+   "category": "Pants",
+   "gender": "male",
+   "colors": [
+    "#ffffff",
+    "#21292e",
+    "#b4a87f",
+    "#db3c29"
+   ]
+  },
+  {
+   "id": "male_shoes_low",
+   "name": "male_shoes_low",
+   "category": "Shoes",
+   "gender": "male",
+   "colors": [
+    "#ffffff",
+    "#21292e",
+    "#1fb1d7",
+    "#db3c29"
+   ]
+  },
+  {
+   "id": "male_shoes_tall",
+   "name": "male_shoes_tall",
+   "category": "Shoes",
+   "gender": "male",
+   "colors": [
+    "#ffffff",
+    "#21292e",
+    "#1fb1d7",
+    "#db3c29"
+   ]
+  }
+ ]
+}

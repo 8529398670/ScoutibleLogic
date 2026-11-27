@@ -1,0 +1,41 @@
+// Decompiled from libil2cpp.so (arm64) with Ghidra 12.2 + Il2CppDumper symbols
+// Class: World.WorldInput.TargetEvent
+
+// 012f035c  World.WorldInput.TargetEvent$$.ctor
+//   void World_WorldInput_TargetEvent___ctor (World_WorldInput_TargetEvent_o* __this, const MethodInfo* method);
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+/* WARNING: Unknown calling convention -- yet parameter storage is locked */
+
+void World_WorldInput_TargetEvent___ctor(long __this,long method)
+
+{
+  undefined8 uVar1;
+  
+  if ((bRam0000000001adebc3 & 1) == 0) {
+    func_0x00876ab4(0x4814);
+    bRam0000000001adebc3 = 1;
+  }
+  uVar1 = _Method_UnityEngine_Events_UnityEvent_Vector3___ctor__;
+  *(undefined8 *)(__this + 0x28) = 0;
+  if (__this == 0) {
+                    /* WARNING: Subroutine does not return */
+    FUN_00876b84(0,uVar1);
+  }
+  if ((bRam0000000001adb0aa & 1) == 0) {
+    func_0x00876ab4(0x51a0,0);
+    bRam0000000001adb0aa = 1;
+  }
+  *(undefined1 *)(__this + 0x20) = 1;
+  System_Object___ctor(__this,0);
+  uVar1 = func_0x00876b7c(_UnityEngine_Events_InvokableCallList_TypeInfo);
+  UnityEngine_Events_InvokableCallList___ctor();
+  *(undefined8 *)(__this + 0x10) = uVar1;
+  uVar1 = func_0x00876b7c(_UnityEngine_Events_PersistentCallGroup_TypeInfo);
+  UnityEngine_Events_PersistentCallGroup___ctor();
+  *(undefined8 *)(__this + 0x18) = uVar1;
+  return;
+}
+
+
+

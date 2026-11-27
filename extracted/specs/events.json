@@ -1,0 +1,3115 @@
+{
+ "title": "Scoutible 2.0.3 analytics event specification",
+ "envelope": {
+  "event_object": {
+   "builder": "EventLogger.GetEventBase(category, sceneName) adds event_type and scene; LogEvent then sets value (if primaryArg != null), aux (if secondaryArg != null) and finally timestamp.",
+   "key_order_on_wire": [
+    "event_type",
+    "scene",
+    "value",
+    "aux",
+    "timestamp"
+   ],
+   "fields": {
+    "event_type": "string. The category argument (KEY_EVENT_CATEGORY const = \"event_type\").",
+    "scene": "string. Passed by the sender (see scene_determination).",
+    "value": "optional; any JSON. KEY omitted entirely when the sender passes null (e.g. end_round).",
+    "aux": "optional; any JSON. Omitted when null. LogTypedEvent always sets aux = {\"type\": <eventType>}; LogObjectEvent would set aux = {\"object_id\": <id>} (LogObjectEvent has no callers in 2.0.3).",
+    "timestamp": "string, DateTime.Now.ToString(\"yyyy-MM-ddTHH:mm:ss.fffzzz\") = device local time with millisecond precision and UTC offset, e.g. \"2019-06-04T10:15:22.481-04:00\". Inside a transaction it is the timestamp cached when the transaction started."
+   },
+   "scalar_encoding": "The bundled SimpleJSON (Scoutible.Engine.Serialization.SimpleJSON) serializes EVERY scalar leaf as a JSON string: JSONData.ToString() = '\"' + Escape(m_Data) + '\"'. ints and floats are formatted with CultureInfo.InvariantCulture (float uses float.ToString => e.g. \"0.5\", \"1\", \"0\", \"-35.25\"), bools become \"true\"/\"false\". So on the wire message_id, coordinates, floats etc. are all quoted strings. A rebuilt server should parse numbers from strings. Types in this spec are the LOGICAL types.",
+   "object_to_json": {
+    "JSONNode": "used as is",
+    "string": "string",
+    "float/double/int/bool (boxed)": "string-encoded scalar (see scalar_encoding)",
+    "IDictionary": "object; keys and values both ToString()'d (strings) - not used by any call site",
+    "IList": "object with keys \"0\",\"1\",... and ToString()'d values - not used by any call site",
+    "anything else": "null node (no call site does this)"
+   }
+  },
+  "scene_determination": {
+   "AppStateController.currentSceneName": "Name of the active Unity scene as tracked by AppStateController (_currentSceneName, set in SceneUnloadComplete). Values seen: Login, Launcher_MainMenu, AvatarBuilder_ClothingSelect, Castle_City, Castle_Bar, Castle_Courtyard, Castle_WaitingRoom, Castle_WaitingRoom2, Castle_ChangingRoom, Castle_ThroneRoom, Castle_Ending, Minefield, LavaPattern, Fishing.",
+   "MinigameController.GetSceneName (virtual slot 14)": "Minefield/Lava: AppStateController._currentSceneName, or \"UNKNOWN_SCENE\" if no AppStateController exists. FishingGame.GetSceneName is the same code.",
+   "ClothingSelectController.GetSceneName": "currentSceneName + step suffix from table 0x1968200: [\"_Intro\",\"_Gender\",\"_Items\",\"_Pose\",\"_Face\",\"_Confirm\",\"_Complete\"] indexed by AvatarProgress.currentStepIndex (0..6), \"\" otherwise. e.g. \"AvatarBuilder_ClothingSelect_Pose\".",
+   "literal \"Login\"": "app_start/app_version/app_condition/app_device_specs from EventLogger.StartGame and app_stop log_out from EventLogger.Logout always use scene \"Login\".",
+   "change_scene (AppStateController.SceneUnloadComplete)": "scene = the scene being left (_previousSceneName), value = the scene being entered."
+  },
+  "user_gate": "Every LogEvent* checks EventLogger.username; if it is \"\" (before EventLogger.StartGame, or after Logout) the event is DROPPED with a Unity warning \"Event logged without a user! Category: <type>\".",
+  "transactions": {
+   "StartTransaction": "caches GetTimestampString() in _transactionTimestampStr",
+   "EndTransaction": "clears it (several senders clear the field directly at EventLogger+0x68 - same effect)",
+   "effect": "every event logged in between gets the identical timestamp string; there is no transaction id and no nesting (an inner End clears the outer). Grouping is therefore only visible as equal timestamps. EventLogger.StartGame also uses this mechanism for its four app_* events."
+  },
+  "batching": {
+   "buffer": "List<JSONNode> _buffer; each logged event is appended. When _buffer.Count >= _bufferLength (100, set in Launcher_Initialization.unity and the ctor) Send() is called.",
+   "Send()": "no-op if buffer empty; else builds message {\"user_id\": username, \"message_id\": _nextMessageID, \"events\": [ ...buffer ]}, clears the buffer, increments _nextMessageID, appends the message to _messageQueue and persists the queue.",
+   "message_key_order": [
+    "user_id",
+    "message_id",
+    "events"
+   ],
+   "user_id": "string: ScoutibleUser.id passed to EventLogger.StartGame by AppStateController.StartGame",
+   "message_id": "int (string-encoded on the wire), per-install counter persisted in PlayerPrefs \"nextMessageID\"; NOT reset per user or session"
+  },
+  "flush_triggers": [
+   "buffer reaches 100 events (inside LogEvent)",
+   "ProcessQueueRoutine: whenever the upload queue is empty it waits messageCheckInterval (5 s) and calls Send() -> in practice the buffer is flushed about every 5 s",
+   "AppStateController.OnApplicationPause(true) (after logging app_stop pause)",
+   "AppStateController.OnApplicationQuit (after app_stop exit)",
+   "EventLogger.Logout (after app_stop log_out)",
+   "Castle Quest WorldController.OnLeavingScene (every Castle scene exit)",
+   "LoginSceneController.StartSendData (the 'send data' screen before results)"
+  ],
+  "persistence": {
+   "queue": "PlayerPrefs string \"queuedMessages\" = JSON array of all unsent messages; rewritten after every enqueue/dequeue (SaveQueue) followed by an indirect call that is very likely PlayerPrefs.Save() (inferred). Loaded in EventLogger.Start (LoadQueue).",
+   "next_id": "PlayerPrefs int \"nextMessageID\"",
+   "not_persisted": "the unbatched _buffer (up to 99 events) lives only in memory; a crash/kill loses it.",
+   "queue_survives_logout": "yes - queued messages keep their original user_id and are still sent later."
+  },
+  "upload": {
+   "loop": "EventLogger.Start -> ProcessQueueRoutine: if queue non-empty: run WebRequestRoutine for queue[0], then wait messageCooldown (2 s); else wait 5 s and Send(). One request in flight, strict FIFO.",
+   "endpoint": "URLManager.eventsURL = urlPrefix + string.Format(\"/games/{0}/events\", _gameApiIdentifier) = https://main-api-dot-scoutible-app.appspot.com/api/v1/games/launcher/events (_urlPrefixPublic, chosen in URLManager.Awake; the dev InternalOptionsCtrl can switch it to lab-api.scoutible.com or the staging appspot host).",
+   "method": "UnityWebRequest.Put(url, messageJson) then method overwritten to \"POST\" -> POST with the raw JSON (UTF-8) as body",
+   "headers": {
+    "Content-Type": "application/json"
+   },
+   "auth": "none on this request (no X-Scoutible-Access-Token); identity is only user_id in the body",
+   "localhost": "if eventsURL == \"localhost\" (no URLManager) the message is dequeued and discarded",
+   "response_contract": {
+    "2xx with JSON body whose message_id equals queue[0].message_id (string compare)": "acknowledged -> dequeued, previousMessageSucceeded = true",
+    "2xx with empty body or different message_id": "warning, message kept -> resent after 2 s",
+    "HTTP 400": "\"Message {0} was rejected by the server and will be destroyed\" -> dequeued",
+    "network error or any other non-2xx": "kept, retried indefinitely; body field \"error\" is logged if present; previousMessageSucceeded = false"
+   },
+   "RotateMessageQueue": "exists but has no callers"
+  }
+ },
+ "modules": {
+  "app": "App shell, login/launcher and progression",
+  "common": "Common: dialogue, world interactions, position tracking, minigame base",
+  "avatar": "Avatar Booth (AvatarBuilder)",
+  "castle": "Castle Quest",
+  "minefield": "Minefield",
+  "lava": "Lava (LavaPattern)",
+  "fishing": "Fishing"
+ },
+ "event_types": {
+  "app_start": {
+   "description": "session start (sign-in) or app resume",
+   "call_sites": [
+    "APP-01",
+    "APP-07"
+   ],
+   "modules": [
+    "app"
+   ],
+   "example": {
+    "event_type": "app_start",
+    "scene": "Login",
+    "value": "log_in",
+    "timestamp": "2019-06-04T10:15:22.481-04:00"
+   }
+  },
+  "app_version": {
+   "description": "client version, once per sign-in",
+   "call_sites": [
+    "APP-02"
+   ],
+   "modules": [
+    "app"
+   ],
+   "example": {
+    "event_type": "app_version",
+    "scene": "Login",
+    "value": "2.0.3",
+    "timestamp": "2019-06-04T10:15:22.481-04:00"
+   }
+  },
+  "app_condition": {
+   "description": "experimental condition / app variant, once per sign-in",
+   "call_sites": [
+    "APP-03"
+   ],
+   "modules": [
+    "app"
+   ],
+   "example": {
+    "event_type": "app_condition",
+    "scene": "Login",
+    "value": "0",
+    "timestamp": "2019-06-04T10:15:22.481-04:00"
+   }
+  },
+  "app_device_specs": {
+   "description": "device info, once per sign-in",
+   "call_sites": [
+    "APP-04"
+   ],
+   "modules": [
+    "app"
+   ],
+   "example": {
+    "event_type": "app_device_specs",
+    "scene": "Login",
+    "value": {
+     "device_type": "1",
+     "device_model": "samsung SM-G960U",
+     "os": "Android OS 9 / API-28 (PPR1.180610.011/G960USQU3CSF9)",
+     "sys_mem": "3680"
+    },
+    "timestamp": "2019-06-04T10:15:22.481-04:00"
+   }
+  },
+  "app_stop": {
+   "description": "pause, quit or log-out",
+   "call_sites": [
+    "APP-05",
+    "APP-06",
+    "APP-08"
+   ],
+   "modules": [
+    "app"
+   ],
+   "example": {
+    "event_type": "app_stop",
+    "scene": "Castle_Bar",
+    "value": "pause",
+    "timestamp": "2019-06-04T10:15:22.481-04:00"
+   }
+  },
+  "change_scene": {
+   "description": "scene / Avatar Booth step transitions",
+   "call_sites": [
+    "APP-09",
+    "AV-01",
+    "AV-03",
+    "AV-25",
+    "AV-27"
+   ],
+   "modules": [
+    "app",
+    "avatar"
+   ],
+   "example": {
+    "event_type": "change_scene",
+    "scene": "Launcher_MainMenu",
+    "value": "Minefield",
+    "timestamp": "2019-06-04T10:15:22.481-04:00"
+   }
+  },
+  "progress_game": {
+   "description": "overall progress level (castle + minefield done) / 2",
+   "call_sites": [
+    "APP-10",
+    "APP-12",
+    "PROG-01",
+    "PROG-02",
+    "PROG-03",
+    "PROG-04",
+    "PROG-05",
+    "PROG-06",
+    "PROG-07",
+    "PROG-08"
+   ],
+   "modules": [
+    "app"
+   ],
+   "example": {
+    "event_type": "progress_game",
+    "scene": "Castle_ThroneRoom",
+    "value": "0.5",
+    "timestamp": "2019-06-04T10:15:22.481-04:00"
+   }
+  },
+  "interact_ui": {
+   "description": "button / control used; value = element id",
+   "call_sites": [
+    "APP-11",
+    "APP-13",
+    "APP-14",
+    "APP-15",
+    "APP-16",
+    "AV-04",
+    "AV-14",
+    "AV-15",
+    "AV-16",
+    "AV-17",
+    "AV-19",
+    "AV-20",
+    "AV-21",
+    "AV-22",
+    "AV-23",
+    "AV-26",
+    "AV-28",
+    "CQ-03",
+    "CQ-05",
+    "CQ-06",
+    "CQ-08",
+    "CQ-09",
+    "MF-09",
+    "MF-10",
+    "LAVA-08",
+    "FISH-06",
+    "FISH-07",
+    "FISH-11"
+   ],
+   "modules": [
+    "app",
+    "avatar",
+    "castle",
+    "minefield",
+    "lava",
+    "fishing"
+   ],
+   "example": {
+    "event_type": "interact_ui",
+    "scene": "Minefield",
+    "value": "button_hint",
+    "timestamp": "2019-06-04T10:15:22.481-04:00"
+   }
+  },
+  "dialogue_convo": {
+   "description": "conversation line displayed",
+   "call_sites": [
+    "CMN-01"
+   ],
+   "modules": [
+    "common"
+   ],
+   "example": {
+    "event_type": "dialogue_convo",
+    "scene": "Castle_City",
+    "value": "LittleGirl_Warning_1",
+    "timestamp": "2019-06-04T10:15:22.481-04:00"
+   }
+  },
+  "interact_dialogue": {
+   "description": "dialogue response chosen, with response latency",
+   "call_sites": [
+    "CMN-02"
+   ],
+   "modules": [
+    "common"
+   ],
+   "example": {
+    "event_type": "interact_dialogue",
+    "scene": "Castle_Bar",
+    "value": "BarTalk_37",
+    "aux": "4.316742",
+    "timestamp": "2019-06-04T10:15:22.481-04:00"
+   }
+  },
+  "dialogue_bark": {
+   "description": "bark (one-liner) displayed",
+   "call_sites": [
+    "CMN-03"
+   ],
+   "modules": [
+    "common"
+   ],
+   "example": {
+    "event_type": "dialogue_bark",
+    "scene": "Castle_City",
+    "value": "CastleCity_Blood_1",
+    "timestamp": "2019-06-04T10:15:22.481-04:00"
+   }
+  },
+  "interact_object": {
+   "description": "investigated an object",
+   "call_sites": [
+    "CMN-04"
+   ],
+   "modules": [
+    "common"
+   ],
+   "example": {
+    "event_type": "interact_object",
+    "scene": "Castle_City",
+    "value": "CastleCity_Blood",
+    "timestamp": "2019-06-04T10:15:22.481-04:00"
+   }
+  },
+  "interact_npc": {
+   "description": "talked to an NPC",
+   "call_sites": [
+    "CMN-05"
+   ],
+   "modules": [
+    "common"
+   ],
+   "example": {
+    "event_type": "interact_npc",
+    "scene": "Castle_City",
+    "value": "NPC_Beggar",
+    "timestamp": "2019-06-04T10:15:22.481-04:00"
+   }
+  },
+  "player_position": {
+   "description": "player grid cell",
+   "call_sites": [
+    "CMN-06",
+    "LAVA-04",
+    "LAVA-06"
+   ],
+   "modules": [
+    "common",
+    "lava"
+   ],
+   "example": {
+    "event_type": "player_position",
+    "scene": "Castle_City",
+    "value": {
+     "x": "12",
+     "y": "-3"
+    },
+    "timestamp": "2019-06-04T10:15:22.481-04:00"
+   }
+  },
+  "progress_scene": {
+   "description": "module/scene progress 0..1",
+   "call_sites": [
+    "CMN-07",
+    "CMN-08",
+    "AV-02",
+    "AV-24",
+    "CQ-02",
+    "CQ-07",
+    "MF-08",
+    "FISH-02",
+    "FISH-08"
+   ],
+   "modules": [
+    "common",
+    "avatar",
+    "castle",
+    "minefield",
+    "fishing"
+   ],
+   "example": {
+    "event_type": "progress_scene",
+    "scene": "Minefield",
+    "value": "0.2857143",
+    "timestamp": "2019-06-04T10:15:22.481-04:00"
+   }
+  },
+  "item_acquire": {
+   "description": "pickup collected / fish caught",
+   "call_sites": [
+    "CMN-09",
+    "FISH-10"
+   ],
+   "modules": [
+    "common",
+    "fishing"
+   ],
+   "example": {
+    "event_type": "item_acquire",
+    "scene": "Fishing",
+    "value": "fish_2",
+    "timestamp": "2019-06-04T10:15:22.481-04:00"
+   }
+  },
+  "player_appearance_body": {
+   "description": "gender, pose, eyes, mouth, gaze (Avatar Booth)",
+   "call_sites": [
+    "AV-05",
+    "AV-06",
+    "AV-07",
+    "AV-08",
+    "AV-09"
+   ],
+   "modules": [
+    "avatar"
+   ],
+   "example": {
+    "event_type": "player_appearance_body",
+    "scene": "AvatarBuilder_ClothingSelect_Gender",
+    "value": "female",
+    "aux": {
+     "type": "body_gender"
+    },
+    "timestamp": "2019-06-04T10:15:22.481-04:00"
+   }
+  },
+  "player_appearance_apparel": {
+   "description": "clothing item / colour choice (Avatar Booth) or outfit colour (Castle)",
+   "call_sites": [
+    "AV-10",
+    "AV-11",
+    "CQ-04"
+   ],
+   "modules": [
+    "avatar",
+    "castle"
+   ],
+   "example": {
+    "event_type": "player_appearance_apparel",
+    "scene": "AvatarBuilder_ClothingSelect_Items",
+    "value": {
+     "r": "0.204",
+     "g": "",
+     "b": "0.6"
+    },
+    "aux": {
+     "type": "shirt_color",
+     "object_id": "<item id>"
+    },
+    "timestamp": "2019-06-04T10:15:22.481-04:00"
+   }
+  },
+  "camera_angle": {
+   "description": "avatar rotation / camera pitch in the Avatar Booth",
+   "call_sites": [
+    "AV-12",
+    "AV-13",
+    "AV-18"
+   ],
+   "modules": [
+    "avatar"
+   ],
+   "example": {
+    "event_type": "camera_angle",
+    "scene": "AvatarBuilder_ClothingSelect_Pose",
+    "value": {
+     "x": "-35.25",
+     "y": "12.5"
+    },
+    "timestamp": "2019-06-04T10:15:22.481-04:00"
+   }
+  },
+  "parameters_scene": {
+   "description": "module configuration at start",
+   "call_sites": [
+    "CQ-01",
+    "MF-01",
+    "LAVA-01",
+    "FISH-01"
+   ],
+   "modules": [
+    "castle",
+    "minefield",
+    "lava",
+    "fishing"
+   ],
+   "example": {
+    "event_type": "parameters_scene",
+    "scene": "Minefield",
+    "value": {
+     "num_rounds": "6"
+    },
+    "timestamp": "2019-06-04T10:15:22.481-04:00"
+   }
+  },
+  "animation_event": {
+   "description": "a scripted reveal was shown (Minefield trap reveal; Castle quest panel - dead)",
+   "call_sites": [
+    "CQ-10",
+    "MF-04"
+   ],
+   "modules": [
+    "castle",
+    "minefield"
+   ],
+   "example": {
+    "event_type": "animation_event",
+    "scene": "Minefield",
+    "value": "show",
+    "aux": {
+     "type": "minefield_hint"
+    },
+    "timestamp": "2019-06-04T10:15:22.481-04:00"
+   }
+  },
+  "change_phase": {
+   "description": "round / pattern / fish phase changed",
+   "call_sites": [
+    "MF-02",
+    "LAVA-02",
+    "FISH-03"
+   ],
+   "modules": [
+    "minefield",
+    "lava",
+    "fishing"
+   ],
+   "example": {
+    "event_type": "change_phase",
+    "scene": "Minefield",
+    "value": "1",
+    "aux": {
+     "type": "minefield_phase"
+    },
+    "timestamp": "2019-06-04T10:15:22.481-04:00"
+   }
+  },
+  "parameters_phase": {
+   "description": "Minefield round layout",
+   "call_sites": [
+    "MF-03"
+   ],
+   "modules": [
+    "minefield"
+   ],
+   "example": {
+    "event_type": "parameters_phase",
+    "scene": "Minefield",
+    "value": {
+     "start": {
+      "x": "2",
+      "y": "5"
+     },
+     "finish": {
+      "x": "5",
+      "y": "0"
+     },
+     "hazards": [
+      {
+       "x": "4",
+       "y": "4"
+      },
+      {
+       "x": "3",
+       "y": "3"
+      },
+      {
+       "x": "2",
+       "y": "2"
+      }
+     ]
+    },
+    "timestamp": "2019-06-04T10:15:22.481-04:00"
+   }
+  },
+  "tap_position": {
+   "description": "raw tap location on the play field",
+   "call_sites": [
+    "MF-05",
+    "LAVA-03"
+   ],
+   "modules": [
+    "minefield",
+    "lava"
+   ],
+   "example": {
+    "event_type": "tap_position",
+    "scene": "LavaPattern",
+    "value": {
+     "x": "2.137",
+     "y": "3.902"
+    },
+    "timestamp": "2019-06-04T10:15:22.481-04:00"
+   }
+  },
+  "player_status": {
+   "description": "player died",
+   "call_sites": [
+    "MF-06",
+    "LAVA-05"
+   ],
+   "modules": [
+    "minefield",
+    "lava"
+   ],
+   "example": {
+    "event_type": "player_status",
+    "scene": "LavaPattern",
+    "value": "death",
+    "timestamp": "2019-06-04T10:15:22.481-04:00"
+   }
+  },
+  "end_round": {
+   "description": "round/game finished (no payload)",
+   "call_sites": [
+    "MF-07",
+    "LAVA-07"
+   ],
+   "modules": [
+    "minefield",
+    "lava"
+   ],
+   "example": {
+    "event_type": "end_round",
+    "scene": "Minefield",
+    "timestamp": "2019-06-04T10:15:22.481-04:00"
+   }
+  },
+  "change_state": {
+   "description": "Fishing continuous state snapshot",
+   "call_sites": [
+    "FISH-04",
+    "FISH-05"
+   ],
+   "modules": [
+    "fishing"
+   ],
+   "example": {
+    "event_type": "change_state",
+    "scene": "Fishing",
+    "value": "0.42",
+    "aux": {
+     "type": "line_tension"
+    },
+    "timestamp": "2019-06-04T10:15:22.481-04:00"
+   }
+  },
+  "end_scene": {
+   "description": "Fishing outcome",
+   "call_sites": [
+    "FISH-09"
+   ],
+   "modules": [
+    "fishing"
+   ],
+   "example": {
+    "event_type": "end_scene",
+    "scene": "Fishing",
+    "value": {
+     "outcome": "success"
+    },
+    "timestamp": "2019-06-04T10:15:22.481-04:00"
+   }
+  }
+ },
+ "call_sites": [
+  {
+   "id": "APP-01",
+   "module": "app",
+   "event_type": "app_start",
+   "sender": "Scoutible.Game.Common.Net.EventLogger$$StartGame",
+   "extra_senders": [
+    "Scoutible.Game.Common.Controllers.AppStateController$$StartGame"
+   ],
+   "trigger": "AppStateController.StartGame after sign-in calls EventLogger.StartGame(ScoutibleUser.id, appVariant); sets username first, so this is the first event of every session.",
+   "scene": "\"Login\"",
+   "value": {
+    "type": "string",
+    "lit": [
+     "log_in"
+    ]
+   },
+   "aux": null,
+   "transaction": "StartGame-internal (shared timestamp with APP-02..04)",
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "0097a6c4",
+   "extra_sender_addresses": [
+    "008e1970"
+   ]
+  },
+  {
+   "id": "APP-02",
+   "module": "app",
+   "event_type": "app_version",
+   "sender": "Scoutible.Game.Common.Net.EventLogger$$StartGame",
+   "extra_senders": [],
+   "trigger": "same call, second event",
+   "scene": "\"Login\"",
+   "value": {
+    "type": "string",
+    "lit": [
+     "2.0.3"
+    ]
+   },
+   "aux": null,
+   "transaction": "StartGame-internal",
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "0097a6c4",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "APP-03",
+   "module": "app",
+   "event_type": "app_condition",
+   "sender": "Scoutible.Game.Common.Net.EventLogger$$StartGame",
+   "extra_senders": [],
+   "trigger": "same call, third event",
+   "scene": "\"Login\"",
+   "value": {
+    "type": "int",
+    "desc": "ScoutibleUser.appVariant (experimental condition / app variant id, server supplied; 0 default)"
+   },
+   "aux": null,
+   "transaction": "StartGame-internal",
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "0097a6c4",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "APP-04",
+   "module": "app",
+   "event_type": "app_device_specs",
+   "sender": "Scoutible.Game.Common.Net.EventLogger$$StartGame",
+   "extra_senders": [],
+   "trigger": "same call, fourth event",
+   "scene": "\"Login\"",
+   "value": {
+    "type": "object",
+    "shape": {
+     "device_type": "int UnityEngine.DeviceType (0 Unknown, 1 Handheld, 2 Console, 3 Desktop)",
+     "device_model": "string SystemInfo.deviceModel",
+     "os": "string SystemInfo.operatingSystem",
+     "sys_mem": "int SystemInfo.systemMemorySize (MB)"
+    }
+   },
+   "aux": null,
+   "transaction": "StartGame-internal",
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "0097a6c4",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "APP-05",
+   "module": "app",
+   "event_type": "app_stop",
+   "sender": "Scoutible.Game.Common.Net.EventLogger$$Logout",
+   "extra_senders": [
+    "Scoutible.Game.Common.Controllers.AppStateController$$OnLogoutComplete"
+   ],
+   "trigger": "AppStateController.OnLogoutComplete -> EventLogger.Logout; logged only if a user is set; then Send() and username := \"\" (all later events are dropped until the next sign-in).",
+   "scene": "\"Login\"",
+   "value": {
+    "type": "string",
+    "lit": [
+     "log_out"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "0097a93c",
+   "extra_sender_addresses": [
+    "008e25a0"
+   ]
+  },
+  {
+   "id": "APP-06",
+   "module": "app",
+   "event_type": "app_stop",
+   "sender": "Scoutible.Game.Common.Controllers.AppStateController$$OnApplicationPause",
+   "extra_senders": [],
+   "trigger": "OS pauses the app (backgrounded). Followed immediately by Send().",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "string",
+    "lit": [
+     "pause"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "008e1f64",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "APP-07",
+   "module": "app",
+   "event_type": "app_start",
+   "sender": "Scoutible.Game.Common.Controllers.AppStateController$$OnApplicationPause",
+   "extra_senders": [],
+   "trigger": "OS resumes the app (OnApplicationPause(false); Unity also calls this once at startup, before sign-in, when it is dropped by the user gate).",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "string",
+    "lit": [
+     "unpause"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "008e1f64",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "APP-08",
+   "module": "app",
+   "event_type": "app_stop",
+   "sender": "Scoutible.Game.Common.Controllers.AppStateController$$OnApplicationQuit",
+   "extra_senders": [],
+   "trigger": "application quit. Followed by Send() (the HTTP upload itself will normally not complete).",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "string",
+    "lit": [
+     "exit"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "008e20dc",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "APP-09",
+   "module": "app",
+   "event_type": "change_scene",
+   "sender": "Scoutible.Game.Common.Controllers.AppStateController$$SceneUnloadComplete",
+   "extra_senders": [],
+   "trigger": "every scene transition through AppStateController (GoToScene / ShowStartScene / module start), after the old scene is unloaded.",
+   "scene": "_previousSceneName (scene being left)",
+   "value": {
+    "type": "string",
+    "desc": "_nextSceneName (scene being entered)",
+    "lit": [
+     "Login",
+     "Launcher_MainMenu",
+     "AvatarBuilder_ClothingSelect",
+     "Castle_City",
+     "Castle_Bar",
+     "Castle_Courtyard",
+     "Castle_WaitingRoom",
+     "Castle_WaitingRoom2",
+     "Castle_ChangingRoom",
+     "Castle_ThroneRoom",
+     "Castle_Ending",
+     "Minefield",
+     "LavaPattern",
+     "Fishing"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": "Module scenes are entered with GoToScene(<name>); the list is the scene names found in the APK/strings.",
+   "sender_address": "008e2650",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "APP-10",
+   "module": "app",
+   "event_type": "progress_game",
+   "sender": "Scoutible.Game.Launcher.MainMenuController$$ShowMenu",
+   "extra_senders": [],
+   "trigger": "main menu shown while Castle Quest is not yet completed (every time).",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "float",
+    "lit": [
+     "0"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "0098593c",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "APP-11",
+   "module": "app",
+   "event_type": "interact_ui",
+   "sender": "Scoutible.Game.Common.Controllers.LoginSceneController$$ResetProgressButton_OnClick",
+   "extra_senders": [],
+   "trigger": "Reset-progress button (after Progression.ClearSaveProgress).",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "string",
+    "lit": [
+     "button_reset_progress"
+    ]
+   },
+   "aux": null,
+   "transaction": "TXN with APP-12",
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "008f3034",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "APP-12",
+   "module": "app",
+   "event_type": "progress_game",
+   "sender": "Scoutible.Game.Common.Controllers.LoginSceneController$$ResetProgressButton_OnClick",
+   "extra_senders": [],
+   "trigger": "same click, second event",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "float",
+    "lit": [
+     "0"
+    ]
+   },
+   "aux": null,
+   "transaction": "TXN with APP-11",
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "008f3034",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "APP-13",
+   "module": "app",
+   "event_type": "interact_ui",
+   "sender": "Scoutible.Game.Common.Controllers.LoginSceneController$$SendDataContinueButton_OnClick",
+   "extra_senders": [],
+   "trigger": "Continue button on the 'send data' screen (shown after StartSendData flushed the buffer and the queue drained). Afterwards the server results (finalResultsInfo.progress > 99 / > 49) may set completedMinefield / completedCastle -> PROG sites.",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "string",
+    "lit": [
+     "button_send_data_complete"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "008f1e6c",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "APP-14",
+   "module": "app",
+   "event_type": "interact_ui",
+   "sender": "Scoutible.Game.Common.Controllers.LoginSceneController$$TermsUpdateLogoutButton_OnClick",
+   "extra_senders": [],
+   "trigger": "log-out button on the 'terms updated' panel",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "string",
+    "lit": [
+     "button_terms_logout"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "008f2434",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "APP-15",
+   "module": "app",
+   "event_type": "interact_ui",
+   "sender": "Scoutible.Game.Common.Controllers.LoginSceneController$$FeedbackButton_OnClick",
+   "extra_senders": [],
+   "trigger": "Feedback button (then opens the feedback URL)",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "string",
+    "lit": [
+     "button_feedback"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "008f2d9c",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "APP-16",
+   "module": "app",
+   "event_type": "interact_ui",
+   "sender": "Scoutible.Game.Common.Controllers.LoginSceneController$$LogoutButton_OnClick",
+   "extra_senders": [],
+   "trigger": "Log-out button on the home panel",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "string",
+    "lit": [
+     "button_logout"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "008f32cc",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "PROG-01",
+   "module": "app",
+   "event_type": "progress_game",
+   "sender": "Progression$$set_completedCastle",
+   "extra_senders": [],
+   "trigger": "Progression.<key> setter: reads level = number of {castle_complete, minefield_complete} that are true, writes the key, recomputes the level, and logs ONLY if the level changed. value = level * 0.5. Called from ThroneRoom.OnConversationEnd (end of Castle Quest) and SendDataContinue (server progress > 49).",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "float",
+    "lit": [
+     "0",
+     "0.5",
+     "1"
+    ],
+    "desc": "(completedCastle + completedMinefield) / 2 after the change"
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "00b22520",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "PROG-02",
+   "module": "app",
+   "event_type": "progress_game",
+   "sender": "Progression$$set_completedMinefield",
+   "extra_senders": [],
+   "trigger": "Progression.<key> setter: reads level = number of {castle_complete, minefield_complete} that are true, writes the key, recomputes the level, and logs ONLY if the level changed. value = level * 0.5. Called from MinefieldGame.WinZone_OnEnter (final zone reached) and SendDataContinue (server progress > 99).",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "float",
+    "lit": [
+     "0",
+     "0.5",
+     "1"
+    ],
+    "desc": "(completedCastle + completedMinefield) / 2 after the change"
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "00b226cc",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "PROG-03",
+   "module": "app",
+   "event_type": "progress_game",
+   "sender": "Scoutible.Game.CastleQuest.CastleProgress$$set_completedGame",
+   "extra_senders": [],
+   "trigger": "Progression.<key> setter: reads level = number of {castle_complete, minefield_complete} that are true, writes the key, recomputes the level, and logs ONLY if the level changed. value = level * 0.5. (same castle_complete key)",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "float",
+    "lit": [
+     "0",
+     "0.5",
+     "1"
+    ],
+    "desc": "(completedCastle + completedMinefield) / 2 after the change"
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "008d9cdc",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "PROG-04",
+   "module": "app",
+   "event_type": "progress_game",
+   "sender": "Progression$$SetInt",
+   "extra_senders": [],
+   "trigger": "Progression.<key> setter: reads level = number of {castle_complete, minefield_complete} that are true, writes the key, recomputes the level, and logs ONLY if the level changed. value = level * 0.5. Generic SetInt(key, value, notify): only when notify is true.",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "float",
+    "lit": [
+     "0",
+     "0.5",
+     "1"
+    ],
+    "desc": "(completedCastle + completedMinefield) / 2 after the change"
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "00b21e00",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "PROG-05",
+   "module": "app",
+   "event_type": "progress_game",
+   "sender": "Progression$$SetBool",
+   "extra_senders": [],
+   "trigger": "Progression.<key> setter: reads level = number of {castle_complete, minefield_complete} that are true, writes the key, recomputes the level, and logs ONLY if the level changed. value = level * 0.5. Generic SetBool(key, value, notify): only when notify is true.",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "float",
+    "lit": [
+     "0",
+     "0.5",
+     "1"
+    ],
+    "desc": "(completedCastle + completedMinefield) / 2 after the change"
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "00b22370",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "PROG-06",
+   "module": "app",
+   "event_type": "progress_game",
+   "sender": "Progression$$set_completedAvatar",
+   "extra_senders": [],
+   "trigger": "Progression.<key> setter: reads level = number of {castle_complete, minefield_complete} that are true, writes the key, recomputes the level, and logs ONLY if the level changed. value = level * 0.5. The avatar key does not change the level, so this site can never fire (dead).",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "float",
+    "lit": [
+     "0",
+     "0.5",
+     "1"
+    ],
+    "desc": "(completedCastle + completedMinefield) / 2 after the change"
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": "Avatar Booth completion is therefore NOT reported via progress_game.",
+   "sender_address": "00b224cc",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "PROG-07",
+   "module": "app",
+   "event_type": "progress_game",
+   "sender": "Progression$$set_sentDemographics",
+   "extra_senders": [],
+   "trigger": "Progression.<key> setter: reads level = number of {castle_complete, minefield_complete} that are true, writes the key, recomputes the level, and logs ONLY if the level changed. value = level * 0.5. Same as PROG-06: cannot fire.",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "float",
+    "lit": [
+     "0",
+     "0.5",
+     "1"
+    ],
+    "desc": "(completedCastle + completedMinefield) / 2 after the change"
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "00b22858",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "PROG-08",
+   "module": "app",
+   "event_type": "progress_game",
+   "sender": "Scoutible.Game.Common.Controllers.LoginSceneController$$SubmitDemographics_OnSuccess",
+   "extra_senders": [],
+   "trigger": "Demographics request succeeded (response JSON success == true): sets launcher_sent_demographics (inlined setter). Same level-change rule -> effectively never fires.",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "float",
+    "lit": [
+     "0",
+     "0.5",
+     "1"
+    ],
+    "desc": "(completedCastle + completedMinefield) / 2 after the change"
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "008f0d88",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "CMN-01",
+   "module": "common",
+   "event_type": "dialogue_convo",
+   "sender": "Scoutible.Game.Common.Dialogue.DialogueTrackableUI$$ShowSubtitle",
+   "extra_senders": [],
+   "trigger": "each conversation line shown in the Castle Quest dialogue UI (NPC and player lines).",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "string",
+    "desc": "\"<ConversationTitle>_<dialogueEntryID>\" e.g. \"BarTalk_12\". Title from the Dialogue System master database (37 conversations, see data/dialogue.json), entry id = DialogueEntry.id."
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "00978f08",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "CMN-02",
+   "module": "common",
+   "event_type": "interact_dialogue",
+   "sender": "Scoutible.Game.Common.Dialogue.DialogueTrackableUI$$OnClick",
+   "extra_senders": [],
+   "trigger": "player clicks a response button in a dialogue menu.",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "string",
+    "desc": "\"<ConversationTitle>_<response.destinationEntry.id>\" - identifies the chosen response by the entry it leads to (look it up in dialogue.json to get the text/choice)."
+   },
+   "aux": {
+    "type": "float",
+    "desc": "_responseTime in seconds: reset to 0 in ShowResponses, += Time.deltaTime every frame -> decision latency from menu shown to click (scaled game time)."
+   },
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "00979154",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "CMN-03",
+   "module": "common",
+   "event_type": "dialogue_bark",
+   "sender": "Scoutible.Game.Common.Dialogue.DialogueTrackableBarkUI$$Bark",
+   "extra_senders": [],
+   "trigger": "a bark (one-line speech bubble, e.g. object descriptions, ambient NPC lines) is shown.",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "string",
+    "desc": "\"<ConversationTitle>_<dialogueEntryID>\" e.g. \"BarTalk_12\". Title from the Dialogue System master database (37 conversations, see data/dialogue.json), entry id = DialogueEntry.id."
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "0097877c",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "CMN-04",
+   "module": "common",
+   "event_type": "interact_object",
+   "sender": "World.Interactions.LookInteraction$$Interact",
+   "extra_senders": [],
+   "trigger": "player investigates an interactible object (if interactible); then the object's bark plays (CMN-03).",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "string",
+    "desc": "LookInteraction.objectID",
+    "lit": [
+     "CastleBar_Fireplace",
+     "CastleBar_Stag",
+     "CastleBar_Stairs",
+     "CastleCity_Blood",
+     "CastleCity_Carts",
+     "CastleCity_CastleDoor",
+     "CastleCity_Library",
+     "CastleCity_Pub",
+     "ThroneRoom_Dog",
+     "ThroneRoom_Key",
+     "WaitingRoom_BedroomDoor",
+     "WaitingRoom_BedroomDoor_Open",
+     "WaitingRoom_Books",
+     "WaitingRoom_DoorToKing",
+     "WaitingRoom_LockedDoor",
+     "WaitingRoom_LockedDoor_Open",
+     "WaitingRoom_Note",
+     "WaitingRoom_Picture1",
+     "WaitingRoom_Picture2",
+     "WaitingRoom_Picture3",
+     "WaitingRoom_Picture4",
+     "WaitingRoom_Vase",
+     "WaitingRoom_Window"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": "Literal list = objectID values serialized in the Castle scenes of the APK.",
+   "sender_address": "012ed698",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "CMN-05",
+   "module": "common",
+   "event_type": "interact_npc",
+   "sender": "World.Interactions.TalkInteraction$$Interact",
+   "extra_senders": [],
+   "trigger": "player talks to an NPC (if interactible); then the conversation TalkInteraction.title starts.",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "string",
+    "desc": "npc.GameCharacter._actorName",
+    "lit": [
+     "NPC_Attendant",
+     "NPC_AttendantFriend",
+     "NPC_BarGuard",
+     "NPC_BarPatron1",
+     "NPC_BarPatron2",
+     "NPC_BarPatron3",
+     "NPC_BarPatron4",
+     "NPC_BarPatron5",
+     "NPC_BarPatron6",
+     "NPC_BarPatron8",
+     "NPC_BarPatron9",
+     "NPC_BarPatron10",
+     "NPC_Beggar",
+     "NPC_CastleGuard",
+     "NPC_Child",
+     "NPC_Clerk",
+     "NPC_KING",
+     "NPC_LibraryPatron1"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "012ed900",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "CMN-06",
+   "module": "common",
+   "event_type": "player_position",
+   "sender": "Scoutible.Game.Common.Net.PositionTracker2D$$LateUpdate",
+   "extra_senders": [],
+   "trigger": "every frame the tracked target's cell is computed; logged only when the cell changes. Component is present in Castle_City, Castle_Courtyard, Castle_ThroneRoom, Castle_WaitingRoom, Castle_WaitingRoom2 and Minefield.",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "object",
+    "shape": {
+     "x": "int floor(local.x)",
+     "y": "int floor(local.z)"
+    },
+    "desc": "target position in the tracker transform's local space (tracker scale = cell size); x/z axes confirmed in disassembly"
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "0097c630",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "CMN-07",
+   "module": "common",
+   "event_type": "progress_scene",
+   "sender": "MinigameController$$LogEventStart",
+   "extra_senders": [],
+   "trigger": "MinigameController.StartGame -> virtual LogEventStart. Minefield and Lava overrides call this base inside their own transaction (MF-01, LAVA-01).",
+   "scene": "MinigameController.GetSceneName() (= current scene, e.g. \"Minefield\")",
+   "value": {
+    "type": "float",
+    "lit": [
+     "0"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "00b20270",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "CMN-08",
+   "module": "common",
+   "event_type": "progress_scene",
+   "sender": "MinigameController$$LogEventEnd",
+   "extra_senders": [],
+   "trigger": "EndGame(complete) -> virtual LogEventEnd(complete); logs only when complete == true (win). Minefield uses the base directly; Lava calls it after end_round. Abort -> EndGame(false) -> nothing logged.",
+   "scene": "MinigameController.GetSceneName() (= current scene, e.g. \"Minefield\")",
+   "value": {
+    "type": "float",
+    "lit": [
+     "1"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "00b2034c",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "CMN-09",
+   "module": "common",
+   "event_type": "item_acquire",
+   "sender": "Minigames.Common.CurrencyPickup$$NotifyHit",
+   "extra_senders": [
+    "Minigames.Common.CurrencyPickup$$Collect",
+    "Minigames.Common.CurrencyPickup$$OnTriggerEnter"
+   ],
+   "trigger": "a currency pickup (Lava coins, _coinLocations) is collected: OnTriggerEnter (if FilterHit) or Collect(); Collect tail-calls NotifyHit, OnTriggerEnter has the same code inlined.",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "string",
+    "desc": "CurrencyPickup.id (serialized in the Lava prefabs, not in the APK)"
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "inferred",
+   "notes": "Code recovered; which scenes spawn CurrencyPickup is inferred (no APK scene uses it; LavaPattern has _coinLocations).",
+   "sender_address": "00b207d8",
+   "extra_sender_addresses": [
+    "00b20880",
+    "00b20c74"
+   ]
+  },
+  {
+   "id": "AV-01",
+   "module": "avatar",
+   "event_type": "change_scene",
+   "sender": "Scoutible.Game.AvatarBuilder.ClothingSelectController$$InitProgressState",
+   "extra_senders": [],
+   "trigger": "Avatar Booth controller initialises (scene start / resume at saved step).",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "string",
+    "desc": "GetSceneName() for the restored step, e.g. \"AvatarBuilder_ClothingSelect_Intro\""
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "009f5fa4",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "AV-02",
+   "module": "avatar",
+   "event_type": "progress_scene",
+   "sender": "Scoutible.Game.AvatarBuilder.ClothingSelectController$$InitProgressState",
+   "extra_senders": [],
+   "trigger": "same init, only if the saved step is 0 (intro) and no gender selected yet = first visit",
+   "scene": "ClothingSelectController.GetSceneName() (\"AvatarBuilder_ClothingSelect\" + step suffix)",
+   "value": {
+    "type": "float",
+    "lit": [
+     "0"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "009f5fa4",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "AV-03",
+   "module": "avatar",
+   "event_type": "change_scene",
+   "sender": "Scoutible.Game.AvatarBuilder.ClothingSelectController$$ChangeSection",
+   "extra_senders": [],
+   "trigger": "every step change (Next/Previous buttons, gender buttons auto-advance, Complete -> step 6, Cancel -> step 5).",
+   "scene": "GetSceneName() BEFORE the change (old step)",
+   "value": {
+    "type": "string",
+    "desc": "GetSceneName() AFTER the change",
+    "lit": [
+     "AvatarBuilder_ClothingSelect_Intro",
+     "AvatarBuilder_ClothingSelect_Gender",
+     "AvatarBuilder_ClothingSelect_Items",
+     "AvatarBuilder_ClothingSelect_Pose",
+     "AvatarBuilder_ClothingSelect_Face",
+     "AvatarBuilder_ClothingSelect_Confirm",
+     "AvatarBuilder_ClothingSelect_Complete"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "009faa84",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "AV-04",
+   "module": "avatar",
+   "event_type": "interact_ui",
+   "sender": "Scoutible.Game.AvatarBuilder.ClothingSelectController$$LogInteraction",
+   "extra_senders": [
+    "Scoutible.Game.AvatarBuilder.ClothingSelectController.<>c__DisplayClass103_0$$<ShowItemPanel>b__0",
+    "Scoutible.Game.AvatarBuilder.ClothingSelectController.<>c__DisplayClass107_0$$<ShowFacePanel>b__0"
+   ],
+   "trigger": "helper called by the selection handlers below; elementID tells which control was used.",
+   "scene": "ClothingSelectController.GetSceneName() (\"AvatarBuilder_ClothingSelect\" + step suffix)",
+   "value": {
+    "type": "string",
+    "lit": [
+     "gender_female",
+     "gender_male",
+     "item_select",
+     "color_<index>",
+     "pose_select",
+     "eyes_select",
+     "mouth_select",
+     "category_hair",
+     "category_shirt",
+     "category_pants",
+     "category_shoes",
+     "face_category_eyes",
+     "face_category_mouth",
+     "face_category_gaze"
+    ],
+    "desc": "category_* when a clothing category tab is switched on (lambda <ShowItemPanel>b__0); face_category_* when a face tab is switched on (<ShowFacePanel>b__0); color_<index> uses the 0-based colour index"
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "009fad40",
+   "extra_sender_addresses": [
+    "008d7d30",
+    "008d7d64"
+   ]
+  },
+  {
+   "id": "AV-05",
+   "module": "avatar",
+   "event_type": "player_appearance_body",
+   "sender": "Scoutible.Game.AvatarBuilder.ClothingSelectController$$LogGenderSelection",
+   "extra_senders": [],
+   "trigger": "gender chosen (in the gender transaction, AV-13).",
+   "scene": "ClothingSelectController.GetSceneName() (\"AvatarBuilder_ClothingSelect\" + step suffix)",
+   "value": {
+    "type": "string",
+    "desc": "AvatarContent.Gender.ToString().ToLower(): female | male (none | both possible but not selectable)"
+   },
+   "aux": {
+    "type": "object",
+    "shape": {
+     "type": "body_gender"
+    }
+   },
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "009fadf4",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "AV-06",
+   "module": "avatar",
+   "event_type": "player_appearance_body",
+   "sender": "Scoutible.Game.AvatarBuilder.ClothingSelectController$$LogPoseSelection",
+   "extra_senders": [],
+   "trigger": "pose chosen (pose toggle) and as part of LogAllItemSelections after a gender choice",
+   "scene": "ClothingSelectController.GetSceneName() (\"AvatarBuilder_ClothingSelect\" + step suffix)",
+   "value": {
+    "type": "string",
+    "desc": "pose id (AvatarContent.Pose id, see data/avatar_content.json)"
+   },
+   "aux": {
+    "type": "object",
+    "shape": {
+     "type": "body_pose"
+    }
+   },
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "009faf10",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "AV-07",
+   "module": "avatar",
+   "event_type": "player_appearance_body",
+   "sender": "Scoutible.Game.AvatarBuilder.ClothingSelectController$$LogEyesSelection",
+   "extra_senders": [],
+   "trigger": "eyes chosen, and in LogAllItemSelections",
+   "scene": "ClothingSelectController.GetSceneName() (\"AvatarBuilder_ClothingSelect\" + step suffix)",
+   "value": {
+    "type": "string",
+    "desc": "eyes id"
+   },
+   "aux": {
+    "type": "object",
+    "shape": {
+     "type": "body_eyes"
+    }
+   },
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "009fafcc",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "AV-08",
+   "module": "avatar",
+   "event_type": "player_appearance_body",
+   "sender": "Scoutible.Game.AvatarBuilder.ClothingSelectController$$LogMouthSelection",
+   "extra_senders": [],
+   "trigger": "mouth chosen, and in LogAllItemSelections",
+   "scene": "ClothingSelectController.GetSceneName() (\"AvatarBuilder_ClothingSelect\" + step suffix)",
+   "value": {
+    "type": "string",
+    "desc": "mouth id"
+   },
+   "aux": {
+    "type": "object",
+    "shape": {
+     "type": "body_mouth"
+    }
+   },
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "009fb088",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "AV-09",
+   "module": "avatar",
+   "event_type": "player_appearance_body",
+   "sender": "Scoutible.Game.AvatarBuilder.ClothingSelectController$$EyeLookUI_OnValueChanged",
+   "extra_senders": [
+    "Scoutible.Game.AvatarBuilder.ClothingSelectController$$LogEyeRotation"
+   ],
+   "trigger": "gaze control (LookAngleCtrl) value changed by the user (no transaction). LogEyeRotation (same payload) is used inside LogAllItemSelections.",
+   "scene": "ClothingSelectController.GetSceneName() (\"AvatarBuilder_ClothingSelect\" + step suffix)",
+   "value": {
+    "type": "object",
+    "shape": {
+     "x": "float",
+     "y": "float"
+    },
+    "desc": "LookAngleCtrl._value (gaze direction vector of the drag control; range probably -1..1, not verified)"
+   },
+   "aux": {
+    "type": "object",
+    "shape": {
+     "type": "gaze_direction"
+    }
+   },
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "009fbd4c",
+   "extra_sender_addresses": [
+    "009fb144"
+   ]
+  },
+  {
+   "id": "AV-10",
+   "module": "avatar",
+   "event_type": "player_appearance_apparel",
+   "sender": "Scoutible.Game.AvatarBuilder.ClothingSelectController$$LogItemSelection",
+   "extra_senders": [],
+   "trigger": "clothing item chosen (item toggle), and per category in LogAllItemSelections",
+   "scene": "ClothingSelectController.GetSceneName() (\"AvatarBuilder_ClothingSelect\" + step suffix)",
+   "value": {
+    "type": "string",
+    "desc": "item id (AvatarContent.Item id)"
+   },
+   "aux": {
+    "type": "object",
+    "shape": {
+     "type": "category: hair | shirt | pants | shoes"
+    }
+   },
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "009fb3f4",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "AV-11",
+   "module": "avatar",
+   "event_type": "player_appearance_apparel",
+   "sender": "Scoutible.Game.AvatarBuilder.ClothingSelectController$$LogColorSelection",
+   "extra_senders": [],
+   "trigger": "colour chosen; also right after every item choice (colour of the new item) and in LogAllItemSelections",
+   "scene": "ClothingSelectController.GetSceneName() (\"AvatarBuilder_ClothingSelect\" + step suffix)",
+   "value": {
+    "type": "object",
+    "shape": {
+     "r": "string",
+     "g": "string",
+     "b": "string"
+    },
+    "desc": "the item's colour[index] (or white if none) with each channel formatted float.ToString(\"#.###\") -> 0..1 with up to 3 decimals; NOTE 0 formats as \"\" (empty string) and 1 as \"1\""
+   },
+   "aux": {
+    "type": "object",
+    "shape": {
+     "type": "<category>_color (hair_color|shirt_color|pants_color|shoes_color)",
+     "object_id": "item id"
+    }
+   },
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "009fb508",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "AV-12",
+   "module": "avatar",
+   "event_type": "camera_angle",
+   "sender": "Scoutible.Game.AvatarBuilder.ClothingSelectController$$Update",
+   "extra_senders": [],
+   "trigger": "user drags to rotate the avatar/camera: while dragging, logged when pitch changed >= 1 deg (and <= 359) or yaw >= 5 deg (<= 355) since the last report (then the RotateCamera tutorial hides); on release, always logged.",
+   "scene": "ClothingSelectController.GetSceneName() (\"AvatarBuilder_ClothingSelect\" + step suffix)",
+   "value": {
+    "type": "object",
+    "shape": {
+     "x": "float _lastReportedRotation = avatar yaw in degrees [-180,180)",
+     "y": "float _lastReportedVerticalAngle = camera pitch in degrees"
+    }
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "009f6eec",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "AV-13",
+   "module": "avatar",
+   "event_type": "camera_angle",
+   "sender": "Scoutible.Game.AvatarBuilder.ClothingSelectController$$OnGenderButtonSelected",
+   "extra_senders": [
+    "Scoutible.Game.AvatarBuilder.ClothingSelectController$$ButtonMale_OnClick",
+    "Scoutible.Game.AvatarBuilder.ClothingSelectController$$ButtonFemale_OnClick"
+   ],
+   "trigger": "gender button clicked (ButtonMale_OnClick / ButtonFemale_OnClick inline the same code with elementID gender_male/gender_female and Gender 2/1). Transaction: interact_ui(gender_*), body_gender, then LogAllItemSelections (pose, eyes, mouth, gaze, and item + colour for every category of the saved/default selection), then this camera_angle (rotation reset; ResetAngleRoutine starts). After EndTransaction the gender handler continues straight into ButtonSectionNext (AV-15: interact_ui button_next_phase + change_scene).",
+   "scene": "ClothingSelectController.GetSceneName() (\"AvatarBuilder_ClothingSelect\" + step suffix)",
+   "value": {
+    "type": "object",
+    "shape": {
+     "x": "float",
+     "y": "float"
+    },
+    "desc": "GetRotationJSON(?, ?) - float arguments not recovered by the decompiler; most likely the reset angle (0,0)"
+   },
+   "aux": null,
+   "transaction": "TXN (whole gender selection)",
+   "confidence": "inferred",
+   "notes": "Event sequence recovered; only the x/y values are inferred.",
+   "sender_address": "009fbaac",
+   "extra_sender_addresses": [
+    "009fbca4",
+    "009fbcf8"
+   ]
+  },
+  {
+   "id": "AV-14",
+   "module": "avatar",
+   "event_type": "interact_ui",
+   "sender": "Scoutible.Game.AvatarBuilder.ClothingSelectController$$ButtonSectionPrev_OnClick",
+   "extra_senders": [],
+   "trigger": "Back button on steps 1-5; then ChangeSection(step-1) (AV-03).",
+   "scene": "ClothingSelectController.GetSceneName() (\"AvatarBuilder_ClothingSelect\" + step suffix)",
+   "value": {
+    "type": "string",
+    "lit": [
+     "button_previous_phase"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "009fb6b8",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "AV-15",
+   "module": "avatar",
+   "event_type": "interact_ui",
+   "sender": "Scoutible.Game.AvatarBuilder.ClothingSelectController$$ButtonSectionNext_OnClick",
+   "extra_senders": [],
+   "trigger": "Next button on steps 0-4 (and automatically after a gender choice); then ChangeSection(step+1).",
+   "scene": "ClothingSelectController.GetSceneName() (\"AvatarBuilder_ClothingSelect\" + step suffix)",
+   "value": {
+    "type": "string",
+    "lit": [
+     "button_next_phase"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "009fb8cc",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "AV-16",
+   "module": "avatar",
+   "event_type": "interact_ui",
+   "sender": "Scoutible.Game.AvatarBuilder.ClothingSelectController.<>c__DisplayClass137_0$$<RefreshItemOptions>b__0",
+   "extra_senders": [
+    "Scoutible.Game.AvatarBuilder.ClothingSelectController$$ItemToggle_OnSelect"
+   ],
+   "trigger": "clothing item toggle switched on. TXN: interact_ui item_select, apparel item (AV-10), apparel colour of the item's current colour index (AV-11).",
+   "scene": "ClothingSelectController.GetSceneName() (\"AvatarBuilder_ClothingSelect\" + step suffix)",
+   "value": {
+    "type": "string",
+    "lit": [
+     "item_select"
+    ]
+   },
+   "aux": null,
+   "transaction": "TXN",
+   "confidence": "recovered",
+   "notes": "The named *_OnSelect handlers contain identical code; the UI wires the lambdas.",
+   "sender_address": "008d7e34",
+   "extra_sender_addresses": [
+    "009fbf98"
+   ]
+  },
+  {
+   "id": "AV-17",
+   "module": "avatar",
+   "event_type": "interact_ui",
+   "sender": "Scoutible.Game.AvatarBuilder.ClothingSelectController.<>c__DisplayClass138_0$$<RefreshColorOptions>b__0",
+   "extra_senders": [
+    "Scoutible.Game.AvatarBuilder.ClothingSelectController$$ColorToggle_OnSelect"
+   ],
+   "trigger": "colour swatch switched on. TXN: interact_ui color_<index>, apparel colour (AV-11).",
+   "scene": "ClothingSelectController.GetSceneName() (\"AvatarBuilder_ClothingSelect\" + step suffix)",
+   "value": {
+    "type": "string",
+    "desc": "\"color_\" + 0-based colour index"
+   },
+   "aux": null,
+   "transaction": "TXN",
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "008d7e68",
+   "extra_sender_addresses": [
+    "009fc17c"
+   ]
+  },
+  {
+   "id": "AV-18",
+   "module": "avatar",
+   "event_type": "camera_angle",
+   "sender": "Scoutible.Game.AvatarBuilder.ClothingSelectController.<>c__DisplayClass132_0$$<RefreshPoseOptions>b__0",
+   "extra_senders": [
+    "Scoutible.Game.AvatarBuilder.ClothingSelectController$$PoseToggle_OnSelect"
+   ],
+   "trigger": "pose toggle switched on. TXN: interact_ui pose_select, body_pose (AV-06), camera_angle (reset), then ResetAngleRoutine.",
+   "scene": "ClothingSelectController.GetSceneName() (\"AvatarBuilder_ClothingSelect\" + step suffix)",
+   "value": {
+    "type": "object",
+    "shape": {
+     "x": "float",
+     "y": "float"
+    },
+    "desc": "same unrecovered reset arguments as AV-13"
+   },
+   "aux": null,
+   "transaction": "TXN",
+   "confidence": "inferred",
+   "notes": null,
+   "sender_address": "008d7d98",
+   "extra_sender_addresses": [
+    "009fc354"
+   ]
+  },
+  {
+   "id": "AV-19",
+   "module": "avatar",
+   "event_type": "interact_ui",
+   "sender": "Scoutible.Game.AvatarBuilder.ClothingSelectController.<>c__DisplayClass134_0$$<RefreshEyesOptions>b__0",
+   "extra_senders": [
+    "Scoutible.Game.AvatarBuilder.ClothingSelectController$$EyesToggle_OnSelect"
+   ],
+   "trigger": "eyes toggle switched on. TXN: interact_ui eyes_select, body_eyes (AV-07).",
+   "scene": "ClothingSelectController.GetSceneName() (\"AvatarBuilder_ClothingSelect\" + step suffix)",
+   "value": {
+    "type": "string",
+    "lit": [
+     "eyes_select"
+    ]
+   },
+   "aux": null,
+   "transaction": "TXN",
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "008d7dcc",
+   "extra_sender_addresses": [
+    "009fc620"
+   ]
+  },
+  {
+   "id": "AV-20",
+   "module": "avatar",
+   "event_type": "interact_ui",
+   "sender": "Scoutible.Game.AvatarBuilder.ClothingSelectController.<>c__DisplayClass135_0$$<RefreshMouthOptions>b__0",
+   "extra_senders": [
+    "Scoutible.Game.AvatarBuilder.ClothingSelectController$$MouthToggle_OnSelect"
+   ],
+   "trigger": "mouth toggle switched on. TXN: interact_ui mouth_select, body_mouth (AV-08).",
+   "scene": "ClothingSelectController.GetSceneName() (\"AvatarBuilder_ClothingSelect\" + step suffix)",
+   "value": {
+    "type": "string",
+    "lit": [
+     "mouth_select"
+    ]
+   },
+   "aux": null,
+   "transaction": "TXN",
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "008d7e00",
+   "extra_sender_addresses": [
+    "009fc76c"
+   ]
+  },
+  {
+   "id": "AV-21",
+   "module": "avatar",
+   "event_type": "interact_ui",
+   "sender": "Scoutible.Game.AvatarBuilder.ClothingSelectController$$ButtonComplete_OnClick",
+   "extra_senders": [],
+   "trigger": "'take photo' (complete) on the confirm step; sets Progression.completedAvatar (no event, PROG-06) and ChangeSection(6) (AV-03).",
+   "scene": "ClothingSelectController.GetSceneName() (\"AvatarBuilder_ClothingSelect\" + step suffix)",
+   "value": {
+    "type": "string",
+    "lit": [
+     "button_complete"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "009fc8b8",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "AV-22",
+   "module": "avatar",
+   "event_type": "interact_ui",
+   "sender": "Scoutible.Game.AvatarBuilder.ClothingSelectController$$ButtonCompleteCancel_OnClick",
+   "extra_senders": [],
+   "trigger": "cancel on the completed panel -> back to step 5 (ChangeSection(5)).",
+   "scene": "ClothingSelectController.GetSceneName() (\"AvatarBuilder_ClothingSelect\" + step suffix)",
+   "value": {
+    "type": "string",
+    "lit": [
+     "button_complete_cancel"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "009fc9bc",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "AV-23",
+   "module": "avatar",
+   "event_type": "interact_ui",
+   "sender": "Scoutible.Game.AvatarBuilder.ClothingSelectController$$ButtonCompleteConfirm_OnClick",
+   "extra_senders": [],
+   "trigger": "confirm on the completed panel; TXN interact_ui, progress_scene 1, change_scene; then the module exits.",
+   "scene": "ClothingSelectController.GetSceneName() (\"AvatarBuilder_ClothingSelect\" + step suffix)",
+   "value": {
+    "type": "string",
+    "lit": [
+     "button_complete_confirm"
+    ]
+   },
+   "aux": null,
+   "transaction": "TXN with AV-24, AV-25",
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "009fcab8",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "AV-24",
+   "module": "avatar",
+   "event_type": "progress_scene",
+   "sender": "Scoutible.Game.AvatarBuilder.ClothingSelectController$$ButtonCompleteConfirm_OnClick",
+   "extra_senders": [],
+   "trigger": "same click",
+   "scene": "ClothingSelectController.GetSceneName() (\"AvatarBuilder_ClothingSelect\" + step suffix)",
+   "value": {
+    "type": "float",
+    "lit": [
+     "1"
+    ]
+   },
+   "aux": null,
+   "transaction": "TXN",
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "009fcab8",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "AV-25",
+   "module": "avatar",
+   "event_type": "change_scene",
+   "sender": "Scoutible.Game.AvatarBuilder.ClothingSelectController$$ButtonCompleteConfirm_OnClick",
+   "extra_senders": [],
+   "trigger": "same click",
+   "scene": "ClothingSelectController.GetSceneName() (\"AvatarBuilder_ClothingSelect\" + step suffix)",
+   "value": {
+    "type": "string",
+    "desc": "AppStateController.currentSceneName (\"AvatarBuilder_ClothingSelect\")"
+   },
+   "aux": null,
+   "transaction": "TXN",
+   "confidence": "recovered",
+   "notes": "value is the bare scene name, not the next scene; the real transition is logged by APP-09.",
+   "sender_address": "009fcab8",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "AV-26",
+   "module": "avatar",
+   "event_type": "interact_ui",
+   "sender": "Scoutible.Game.AvatarBuilder.ClothingSelectController$$ButtonRestart_OnClick",
+   "extra_senders": [],
+   "trigger": "Restart button (completed panel): clears AvatarProgress and reloads the scene.",
+   "scene": "ClothingSelectController.GetSceneName() (\"AvatarBuilder_ClothingSelect\" + step suffix)",
+   "value": {
+    "type": "string",
+    "lit": [
+     "button_restart"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "009fcd54",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "AV-27",
+   "module": "avatar",
+   "event_type": "change_scene",
+   "sender": "Scoutible.Game.AvatarBuilder.ClothingSelectController$$ButtonRestart_OnClick",
+   "extra_senders": [],
+   "trigger": "same click, after AV-26",
+   "scene": "ClothingSelectController.GetSceneName() (\"AvatarBuilder_ClothingSelect\" + step suffix)",
+   "value": {
+    "type": "string",
+    "desc": "currentSceneName (\"AvatarBuilder_ClothingSelect\")"
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "009fcd54",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "AV-28",
+   "module": "avatar",
+   "event_type": "interact_ui",
+   "sender": "Scoutible.Game.AvatarBuilder.ClothingSelectController$$ButtonExit_OnClick",
+   "extra_senders": [],
+   "trigger": "Exit button (completed panel) -> back to the start scene (module abort).",
+   "scene": "ClothingSelectController.GetSceneName() (\"AvatarBuilder_ClothingSelect\" + step suffix)",
+   "value": {
+    "type": "string",
+    "lit": [
+     "button_module_exit"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "009fcf28",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "CQ-01",
+   "module": "castle",
+   "event_type": "parameters_scene",
+   "sender": "Scoutible.Game.CastleQuest.WorldController$$LogEventEnter",
+   "extra_senders": [],
+   "trigger": "end of WorldController.Start (virtual slot 20) = every Castle scene entered (City, Bar, Courtyard, WaitingRoom(2), ChangingRoom, ThroneRoom, Ending - all controllers derive from WorldController; no override).",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "object",
+    "shape": {},
+    "desc": "always an empty object {}"
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "008e1840",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "CQ-02",
+   "module": "castle",
+   "event_type": "progress_scene",
+   "sender": "Scoutible.Game.CastleQuest.SceneControllers.Controller_Castle_City$$Start",
+   "extra_senders": [],
+   "trigger": "Castle_City entered while none of the quests BarTalk, GetGuardRequest, GetGirlMessage is done (= start of the quest); begins quest GetGirlMessage and the intro cinematic.",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "float",
+    "lit": [
+     "0"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "008ddad8",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "CQ-03",
+   "module": "castle",
+   "event_type": "interact_ui",
+   "sender": "Scoutible.Game.CastleQuest.SceneControllers.Controller_Castle_ChangingRoom.<>c__DisplayClass12_0$$<OnEnable>b__0",
+   "extra_senders": [
+    "Scoutible.Game.CastleQuest.SceneControllers.Controller_Castle_ChangingRoom$$OptionButton_OnClick"
+   ],
+   "trigger": "an outfit option button clicked in Castle_ChangingRoom. TXN: this, then CQ-04; then the confirmation panel opens.",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "string",
+    "desc": "\"clothing_button_\" + option index",
+    "lit": [
+     "clothing_button_0",
+     "clothing_button_1",
+     "clothing_button_2"
+    ]
+   },
+   "aux": null,
+   "transaction": "TXN with CQ-04",
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "008dda10",
+   "extra_sender_addresses": [
+    "008dd494"
+   ]
+  },
+  {
+   "id": "CQ-04",
+   "module": "castle",
+   "event_type": "player_appearance_apparel",
+   "sender": "Scoutible.Game.CastleQuest.SceneControllers.Controller_Castle_ChangingRoom.<>c__DisplayClass12_0$$<OnEnable>b__0",
+   "extra_senders": [
+    "Scoutible.Game.CastleQuest.SceneControllers.Controller_Castle_ChangingRoom$$OptionButton_OnClick"
+   ],
+   "trigger": "same click",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "string",
+    "desc": "GetEventColorName(index), table 0x19480c0",
+    "lit": [
+     "black",
+     "red",
+     "flamboyant",
+     "unknown"
+    ]
+   },
+   "aux": {
+    "type": "object",
+    "shape": {
+     "type": "outfit_color",
+     "object_id": "castle_outfit"
+    }
+   },
+   "transaction": "TXN",
+   "confidence": "recovered",
+   "notes": "index 0 = black, 1 = red, 2 = flamboyant; anything else \"unknown\".",
+   "sender_address": "008dda10",
+   "extra_sender_addresses": [
+    "008dd494"
+   ]
+  },
+  {
+   "id": "CQ-05",
+   "module": "castle",
+   "event_type": "interact_ui",
+   "sender": "Scoutible.Game.CastleQuest.SceneControllers.Controller_Castle_ChangingRoom$$CancelButton_OnClick",
+   "extra_senders": [],
+   "trigger": "cancel on the outfit confirmation panel (re-enables the options)",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "string",
+    "lit": [
+     "clothing_cancel"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "008dd760",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "CQ-06",
+   "module": "castle",
+   "event_type": "interact_ui",
+   "sender": "Scoutible.Game.CastleQuest.SceneControllers.Controller_Castle_ChangingRoom$$ConfirmButton_OnClick",
+   "extra_senders": [],
+   "trigger": "confirm outfit: stores the selected index, completes quest ChangeClothes, goes to Castle_ThroneRoom",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "string",
+    "lit": [
+     "clothing_confirm"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "008dd844",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "CQ-07",
+   "module": "castle",
+   "event_type": "progress_scene",
+   "sender": "Scoutible.Game.CastleQuest.SceneControllers.Controller_Castle_ThroneRoom$$OnConversationEnd",
+   "extra_senders": [],
+   "trigger": "any conversation in the throne room ends (in practice King_DeliverMessage): then completedCastle = true (PROG-01), quest WarnKing completed, go to Castle_Ending.",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "float",
+    "lit": [
+     "1"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "008dfda4",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "CQ-08",
+   "module": "castle",
+   "event_type": "interact_ui",
+   "sender": "Scoutible.Game.CastleQuest.SceneControllers.Controller_Castle_Ending$$ExitButton_OnClick",
+   "extra_senders": [],
+   "trigger": "exit button on the ending screen",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "string",
+    "lit": [
+     "button_exit"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "008df9d0",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "CQ-09",
+   "module": "castle",
+   "event_type": "interact_ui",
+   "sender": "Scoutible.Game.CastleQuest.GameController$$ExitButton_OnClick",
+   "extra_senders": [],
+   "trigger": "in-game exit button (module abort)",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "string",
+    "lit": [
+     "button_module_exit"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "008db7f4",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "CQ-10",
+   "module": "castle",
+   "event_type": "animation_event",
+   "sender": "Scoutible.Game.CastleQuest.GameController$$LogEventDisplayQuest",
+   "extra_senders": [],
+   "trigger": "UNKNOWN - no code reference to this method in 2.0.3 (no calls, no delegate/MethodInfo use). Would log the quest panel being shown.",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "string",
+    "desc": "questID (e.g. GetGirlMessage, BarTalk, ...)"
+   },
+   "aux": {
+    "type": "object",
+    "shape": {
+     "type": "quest_panel"
+    }
+   },
+   "transaction": null,
+   "confidence": "inferred",
+   "notes": "Probably dead code; could only be wired by a serialized UnityEvent in an asset bundle.",
+   "sender_address": "008db5b4",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "MF-01",
+   "module": "minefield",
+   "event_type": "parameters_scene",
+   "sender": "Scoutible.Game.Minefield.MinefieldGame$$LogEventStart",
+   "extra_senders": [],
+   "trigger": "game start (MinigameController.StartGame -> virtual LogEventStart). TXN: this, then progress_scene 0 (CMN-07). MinefieldGame.StartGame then starts round 0 (MF-02).",
+   "scene": "MinigameController.GetSceneName() (= current scene, e.g. \"Minefield\")",
+   "value": {
+    "type": "object",
+    "shape": {
+     "num_rounds": "int _rounds.Count"
+    },
+    "desc": "6 rounds in 2.0.3"
+   },
+   "aux": null,
+   "transaction": "TXN",
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "009b03e0",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "MF-02",
+   "module": "minefield",
+   "event_type": "change_phase",
+   "sender": "Scoutible.Game.Minefield.MinefieldGame$$LogEventRoundStart",
+   "extra_senders": [],
+   "trigger": "each round starts (StartRound for round 0, ToNextRound after CompleteRoundRoutine). TXN with MF-03.",
+   "scene": "MinigameController.GetSceneName() (= current scene, e.g. \"Minefield\")",
+   "value": {
+    "type": "int",
+    "desc": "_currentRoundIndex (0-based)"
+   },
+   "aux": {
+    "type": "object",
+    "shape": {
+     "type": "minefield_phase"
+    }
+   },
+   "transaction": "TXN with MF-03",
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "009afbfc",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "MF-03",
+   "module": "minefield",
+   "event_type": "parameters_phase",
+   "sender": "Scoutible.Game.Minefield.MinefieldGame$$LogEventRoundStart",
+   "extra_senders": [],
+   "trigger": "same",
+   "scene": "MinigameController.GetSceneName() (= current scene, e.g. \"Minefield\")",
+   "value": {
+    "type": "object",
+    "shape": {
+     "start": "{x:int,y:int} round 0: (_startX,_startY); round n: previous round's finish",
+     "finish": "{x:int,y:int} this round's target cell",
+     "hazards": "[ {x:int,y:int}, ... ] trap cells"
+    },
+    "desc": "GetRoundConfigJSON(round); domain in data/minefield_rounds.json (6x6 grid, start (3,0))"
+   },
+   "aux": null,
+   "transaction": "TXN",
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "009afbfc",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "MF-04",
+   "module": "minefield",
+   "event_type": "animation_event",
+   "sender": "Scoutible.Game.Minefield.MinefieldGame$$LogEventReveal",
+   "extra_senders": [
+    "Scoutible.Game.Minefield.MinefieldGame$$RevealTraps",
+    "Scoutible.Game.Minefield.MinefieldGame$$StartRound",
+    "Scoutible.Game.Minefield.MinefieldGame$$ToNextRound"
+   ],
+   "trigger": "traps are revealed (RevealTraps): at every round start (inlined in StartRound/ToNextRound), after a hint (HintRoutine) and after reviving from a death (ReviveRoutine).",
+   "scene": "MinigameController.GetSceneName() (= current scene, e.g. \"Minefield\")",
+   "value": {
+    "type": "string",
+    "lit": [
+     "show"
+    ]
+   },
+   "aux": {
+    "type": "object",
+    "shape": {
+     "type": "minefield_hint"
+    }
+   },
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "009af8f8",
+   "extra_sender_addresses": [
+    "009af770",
+    "009ae8f0",
+    "009b00fc"
+   ]
+  },
+  {
+   "id": "MF-05",
+   "module": "minefield",
+   "event_type": "tap_position",
+   "sender": "Scoutible.Game.Minefield.MinefieldGame$$Input_OnMouseDownGround",
+   "extra_senders": [
+    "Scoutible.Game.Minefield.MinefieldGame$$LogEventTarget"
+   ],
+   "trigger": "player taps/clicks the ground (tail-calls LogEventTarget).",
+   "scene": "MinigameController.GetSceneName() (= current scene, e.g. \"Minefield\")",
+   "value": {
+    "type": "object",
+    "shape": {
+     "x": "float",
+     "y": "float"
+    },
+    "desc": "hit point in the grid transform's local space (cell units, not rounded)"
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "inferred",
+   "notes": "Which local axes form (x,y) is not verified (ground plane: likely local x and z).",
+   "sender_address": "009b07cc",
+   "extra_sender_addresses": [
+    "009b057c"
+   ]
+  },
+  {
+   "id": "MF-06",
+   "module": "minefield",
+   "event_type": "player_status",
+   "sender": "Scoutible.Game.Minefield.MinefieldGame$$LogEventDeath",
+   "extra_senders": [],
+   "trigger": "player steps on a trap (Update -> inlined Die): _roundDeathCount++, then DieRoutine/ReviveRoutine.",
+   "scene": "MinigameController.GetSceneName() (= current scene, e.g. \"Minefield\")",
+   "value": {
+    "type": "string",
+    "lit": [
+     "death"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": "LogEventDeath(int x, int y) ignores x/y (confirmed in disassembly); use the last player_position.",
+   "sender_address": "009af1b0",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "MF-07",
+   "module": "minefield",
+   "event_type": "end_round",
+   "sender": "Scoutible.Game.Minefield.MinefieldGame$$LogEventRoundComplete",
+   "extra_senders": [],
+   "trigger": "player reaches the round's target cell (Update / CompleteRound). TXN with MF-08; then CompleteRoundRoutine -> next round or CompleteLevel.",
+   "scene": "MinigameController.GetSceneName() (= current scene, e.g. \"Minefield\")",
+   "value": null,
+   "aux": null,
+   "transaction": "TXN with MF-08",
+   "confidence": "recovered",
+   "notes": "no value/aux keys at all.",
+   "sender_address": "009afdd4",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "MF-08",
+   "module": "minefield",
+   "event_type": "progress_scene",
+   "sender": "Scoutible.Game.Minefield.MinefieldGame$$LogEventRoundComplete",
+   "extra_senders": [],
+   "trigger": "same",
+   "scene": "MinigameController.GetSceneName() (= current scene, e.g. \"Minefield\")",
+   "value": {
+    "type": "float",
+    "desc": "(roundIndex + 1) / (num_rounds + 1): 1/7 .. 6/7 for 6 rounds; the final 1.0 comes from CMN-08 when the win zone is entered"
+   },
+   "aux": null,
+   "transaction": "TXN",
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "009afdd4",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "MF-09",
+   "module": "minefield",
+   "event_type": "interact_ui",
+   "sender": "Scoutible.Game.Minefield.MinefieldGame$$HintButton_OnClick",
+   "extra_senders": [],
+   "trigger": "Hint button: pauses input, _roundHintCount++, HintRoutine (-> MF-04).",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "string",
+    "lit": [
+     "button_hint"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "009b06c0",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "MF-10",
+   "module": "minefield",
+   "event_type": "interact_ui",
+   "sender": "Scoutible.Game.Minefield.MinefieldGame$$ExitButton_OnClick",
+   "extra_senders": [],
+   "trigger": "exit button (module abort)",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "string",
+    "lit": [
+     "button_module_exit"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "009b0804",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "LAVA-01",
+   "module": "lava",
+   "event_type": "parameters_scene",
+   "sender": "Scoutible.Game.LavaPattern.LavaPattern$$LogEventStart",
+   "extra_senders": [],
+   "trigger": "game start (virtual LogEventStart). TXN: progress_scene 0 (CMN-07) first, then this.",
+   "scene": "MinigameController.GetSceneName() (= current scene, e.g. \"Minefield\")",
+   "value": {
+    "type": "object",
+    "shape": {
+     "width": "int _cellCountX",
+     "height": "int _cellCountY",
+     "period": "float _changeInterval (s between platform phases)",
+     "move_dur": "float CharacterJumpController._jumpDuration (s)",
+     "phases": "[ {\"0\":{x,y}, \"1\":{x,y}, ...}, ... ] one object per phase; keys are list indices as strings, values the cells whose platform is active in that phase"
+    }
+   },
+   "aux": null,
+   "transaction": "TXN",
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "0098a060",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "LAVA-02",
+   "module": "lava",
+   "event_type": "change_phase",
+   "sender": "Scoutible.Game.LavaPattern.LavaPattern$$LogEventPhase",
+   "extra_senders": [
+    "Scoutible.Game.LavaPattern.LavaPattern$$ToNextPhase"
+   ],
+   "trigger": "platform pattern changes (Update -> ToNextPhase when the change timer expires; phases cycle 0..n-1).",
+   "scene": "MinigameController.GetSceneName() (= current scene, e.g. \"Minefield\")",
+   "value": {
+    "type": "int",
+    "desc": "new _phase index"
+   },
+   "aux": {
+    "type": "object",
+    "shape": {
+     "type": "lava_phase"
+    }
+   },
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "00989cdc",
+   "extra_sender_addresses": [
+    "00988ab8"
+   ]
+  },
+  {
+   "id": "LAVA-03",
+   "module": "lava",
+   "event_type": "tap_position",
+   "sender": "Scoutible.Game.LavaPattern.LavaPattern$$LogEventTarget",
+   "extra_senders": [
+    "Scoutible.Game.LavaPattern.LavaPattern$$HandleMouseDown"
+   ],
+   "trigger": "player taps (HandleMouseDown, input enabled, not over UI) - logged before the jump target is validated.",
+   "scene": "MinigameController.GetSceneName() (= current scene, e.g. \"Minefield\")",
+   "value": {
+    "type": "object",
+    "shape": {
+     "x": "float",
+     "y": "float"
+    },
+    "desc": "tap projected on the input plane, in _cellMount local space (cell units; RoundToInt gives the cell)"
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "inferred",
+   "notes": "axis pairing inferred as for MF-05.",
+   "sender_address": "00989a94",
+   "extra_sender_addresses": [
+    "00988ebc"
+   ]
+  },
+  {
+   "id": "LAVA-04",
+   "module": "lava",
+   "event_type": "player_position",
+   "sender": "Scoutible.Game.LavaPattern.LavaPattern$$LogEventLand",
+   "extra_senders": [
+    "Scoutible.Game.LavaPattern.LavaPattern$$Land",
+    "Scoutible.Game.LavaPattern.LavaPattern$$PlayerCharacter_OnJumpComplete"
+   ],
+   "trigger": "jump completes on an active platform (Land / PlayerCharacter_OnJumpComplete), or reaches row >= height (goal; then Win()).",
+   "scene": "MinigameController.GetSceneName() (= current scene, e.g. \"Minefield\")",
+   "value": {
+    "type": "object",
+    "shape": {
+     "x": "int _currentX",
+     "y": "int _currentY"
+    }
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "0098969c",
+   "extra_sender_addresses": [
+    "009895c4",
+    "00989e60"
+   ]
+  },
+  {
+   "id": "LAVA-05",
+   "module": "lava",
+   "event_type": "player_status",
+   "sender": "Scoutible.Game.LavaPattern.LavaPattern$$LogEventDeath",
+   "extra_senders": [
+    "Scoutible.Game.LavaPattern.LavaPattern$$Land",
+    "Scoutible.Game.LavaPattern.LavaPattern$$Update",
+    "Scoutible.Game.LavaPattern.LavaPattern$$Die"
+   ],
+   "trigger": "player lands on lava / outside the grid (Land), or the platform under the player disappears on a phase change (Update -> Die): _deathCount++, DieRoutine.",
+   "scene": "MinigameController.GetSceneName() (= current scene, e.g. \"Minefield\")",
+   "value": {
+    "type": "string",
+    "lit": [
+     "death"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": "LogEventDeath(x, y, jumped) ignores all three arguments (disassembly); death cause (jumped vs. platform vanished) is not logged - infer it from whether a tap_position/jump preceded it.",
+   "sender_address": "009897a4",
+   "extra_sender_addresses": [
+    "009895c4",
+    "009888f8",
+    "00988dd8"
+   ]
+  },
+  {
+   "id": "LAVA-06",
+   "module": "lava",
+   "event_type": "player_position",
+   "sender": "Scoutible.Game.LavaPattern.LavaPattern$$LogEventSpawn",
+   "extra_senders": [
+    "Scoutible.Game.LavaPattern.LavaPattern$$DieComplete"
+   ],
+   "trigger": "respawn after death (DieRoutine -> DieComplete tail-calls LogEventSpawn).",
+   "scene": "MinigameController.GetSceneName() (= current scene, e.g. \"Minefield\")",
+   "value": {
+    "type": "object",
+    "shape": {
+     "x": "int",
+     "y": "int"
+    },
+    "desc": "respawn cell (_currentX, _currentY)"
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": "fromDeath argument not logged.",
+   "sender_address": "0098998c",
+   "extra_sender_addresses": [
+    "009898cc"
+   ]
+  },
+  {
+   "id": "LAVA-07",
+   "module": "lava",
+   "event_type": "end_round",
+   "sender": "Scoutible.Game.LavaPattern.LavaPattern$$LogEventEnd",
+   "extra_senders": [],
+   "trigger": "EndGame(complete) (win or abort). TXN: end_round (no value) then CMN-08 (progress_scene 1, only when complete).",
+   "scene": "MinigameController.GetSceneName() (= current scene, e.g. \"Minefield\")",
+   "value": null,
+   "aux": null,
+   "transaction": "TXN",
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "0098a2c0",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "LAVA-08",
+   "module": "lava",
+   "event_type": "interact_ui",
+   "sender": "Scoutible.Game.LavaPattern.GameController$$ExitButton_OnClick",
+   "extra_senders": [],
+   "trigger": "exit button (module abort)",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "string",
+    "lit": [
+     "button_module_exit"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "00987b9c",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "FISH-01",
+   "module": "fishing",
+   "event_type": "parameters_scene",
+   "sender": "Scoutible.Game.Fishing.FishingGame$$LogEventStart",
+   "extra_senders": [],
+   "trigger": "FishingGame.Start (then LogEventStateChange).",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "object",
+    "shape": {
+     "fish_rarity": "int Fish.Rarity: 0 COMMON, 1 RARE, 2 ULTRA_RARE"
+    }
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "009821a0",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "FISH-02",
+   "module": "fishing",
+   "event_type": "progress_scene",
+   "sender": "Scoutible.Game.Fishing.FishingGame$$LogEventStart",
+   "extra_senders": [],
+   "trigger": "same",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "float",
+    "lit": [
+     "0"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "009821a0",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "FISH-03",
+   "module": "fishing",
+   "event_type": "change_phase",
+   "sender": "Scoutible.Game.Fishing.FishingGame$$LogEventStateChange",
+   "extra_senders": [],
+   "trigger": "at Start and whenever the fish's fight timer flips isFighting (Update). TXN: this + FISH-04/05.",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "string",
+    "lit": [
+     "swim",
+     "rest"
+    ],
+    "desc": "swim = fish fighting, rest = calm"
+   },
+   "aux": {
+    "type": "object",
+    "shape": {
+     "type": "fish_phase"
+    }
+   },
+   "transaction": "TXN",
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "00982328",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "FISH-04",
+   "module": "fishing",
+   "event_type": "change_state",
+   "sender": "Scoutible.Game.Fishing.FishingGame$$LogGameState",
+   "extra_senders": [],
+   "trigger": "snapshot logged after every phase change, reel and at the end",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "float",
+    "desc": "_winProgress (fish distance progress toward catch)"
+   },
+   "aux": {
+    "type": "object",
+    "shape": {
+     "type": "fish_position"
+    }
+   },
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "0098350c",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "FISH-05",
+   "module": "fishing",
+   "event_type": "change_state",
+   "sender": "Scoutible.Game.Fishing.FishingGame$$LogGameState",
+   "extra_senders": [],
+   "trigger": "same snapshot",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "float",
+    "desc": "_tension (line tension)"
+   },
+   "aux": {
+    "type": "object",
+    "shape": {
+     "type": "line_tension"
+    }
+   },
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "0098350c",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "FISH-06",
+   "module": "fishing",
+   "event_type": "interact_ui",
+   "sender": "Scoutible.Game.Fishing.FishingGame$$LogEventReel",
+   "extra_senders": [
+    "Scoutible.Game.Fishing.FishingGame$$Reel"
+   ],
+   "trigger": "a reel action executes (Reel, from the reel button / queued reel). TXN: this + FISH-04/05.",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "string",
+    "lit": [
+     "fish_reel"
+    ]
+   },
+   "aux": {
+    "type": "object",
+    "shape": {
+     "phase": "swim | rest"
+    }
+   },
+   "transaction": "TXN",
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "00983048",
+   "extra_sender_addresses": [
+    "009828b4"
+   ]
+  },
+  {
+   "id": "FISH-07",
+   "module": "fishing",
+   "event_type": "interact_ui",
+   "sender": "Scoutible.Game.Fishing.FishingGame$$LogEventEnd",
+   "extra_senders": [],
+   "trigger": "LogEventEnd(\"abort\") from ExitButton. TXN: FISH-04/05, this, FISH-09.",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "string",
+    "lit": [
+     "abort_button"
+    ]
+   },
+   "aux": null,
+   "transaction": "TXN",
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "00982b08",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "FISH-08",
+   "module": "fishing",
+   "event_type": "progress_scene",
+   "sender": "Scoutible.Game.Fishing.FishingGame$$LogEventEnd",
+   "extra_senders": [],
+   "trigger": "LogEventEnd(\"success\") from Win",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "float",
+    "lit": [
+     "1"
+    ]
+   },
+   "aux": null,
+   "transaction": "TXN",
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "00982b08",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "FISH-09",
+   "module": "fishing",
+   "event_type": "end_scene",
+   "sender": "Scoutible.Game.Fishing.FishingGame$$LogEventEnd",
+   "extra_senders": [
+    "Scoutible.Game.Fishing.FishingGame$$Win",
+    "Scoutible.Game.Fishing.FishingGame$$Lose",
+    "Scoutible.Game.Fishing.FishingGame$$set_tension"
+   ],
+   "trigger": "every end: Win -> \"success\", Lose (fish escaped or line broke) and set_tension (tension maxed -> line snapped) -> \"failure\", ExitButton -> \"abort\".",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "object",
+    "shape": {
+     "outcome": "success | failure | abort"
+    },
+    "desc": "{outcome: reason}; the branch {outcome:\"failure\", reason:\"fish_escape\"|\"fish_break\"} exists but all callers pass \"failure\", so it is unreachable in 2.0.3"
+   },
+   "aux": null,
+   "transaction": "TXN",
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "00982b08",
+   "extra_sender_addresses": [
+    "00982764",
+    "00981c50",
+    "00981ab4"
+   ]
+  },
+  {
+   "id": "FISH-10",
+   "module": "fishing",
+   "event_type": "item_acquire",
+   "sender": "Scoutible.Game.Fishing.FishingGame$$LogEventEnd",
+   "extra_senders": [],
+   "trigger": "success only, after end_scene",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "string",
+    "lit": [
+     "fish_0",
+     "fish_1",
+     "fish_2"
+    ],
+    "desc": "\"fish_\" + rarity int"
+   },
+   "aux": null,
+   "transaction": "TXN",
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "00982b08",
+   "extra_sender_addresses": []
+  },
+  {
+   "id": "FISH-11",
+   "module": "fishing",
+   "event_type": "interact_ui",
+   "sender": "Scoutible.Game.Fishing.FishingGame$$ExitButton_OnClick",
+   "extra_senders": [],
+   "trigger": "exit button, logged after LogEventEnd(\"abort\")",
+   "scene": "AppStateController.currentSceneName",
+   "value": {
+    "type": "string",
+    "lit": [
+     "button_module_exit"
+    ]
+   },
+   "aux": null,
+   "transaction": null,
+   "confidence": "recovered",
+   "notes": null,
+   "sender_address": "009832b8",
+   "extra_sender_addresses": []
+  }
+ ],
+ "derived_measures_suggestions": [
+  {
+   "name": "Session structure",
+   "suggestion": "Segment by app_start(log_in)...app_stop(log_out); app_stop(pause)/app_start(unpause) gaps give off-app time. Module time = change_scene into a module scene until change_scene out. Note timestamps are device-local with offset; normalise to UTC."
+  },
+  {
+   "name": "Hesitation / decision latency",
+   "suggestion": "interact_dialogue.aux is the exact per-choice response time (s). Elsewhere use timestamp deltas: Avatar step dwell (change_scene to change_scene within AvatarBuilder_ClothingSelect_*), time from parameters_phase (round start) to the first tap_position/player_position change in Minefield, time between Lava change_phase and the next tap. Events inside a transaction share a timestamp - do not compute deltas between them."
+  },
+  {
+   "name": "Dialogue choices",
+   "suggestion": "Map interact_dialogue.value (<Title>_<destinationEntryId>) to dialogue.json to recover the option picked (e.g. helping the beggar / girl vs. ignoring, honesty with guard/king). Count dialogue_convo lines read, barks triggered, interact_object (curiosity/exploration: 23 optional objects) and interact_npc (sociability: optional NPCs such as bar patrons)."
+  },
+  {
+   "name": "Exploration / navigation",
+   "suggestion": "player_position cell sequences in Castle scenes: distinct cells visited, path length, revisits, time to reach quest targets."
+  },
+  {
+   "name": "Risk taking & learning (Minefield)",
+   "suggestion": "Per round (MF-02..MF-08): deaths (player_status count), hint use (interact_ui button_hint), time to finish, path vs. hazards (player_position cells vs. parameters_phase hazards), taps per move; trend across rounds = learning. The app's own AnalyticsWrapper computed exactly 'Round, Hint Count, Death Count, Duration' per round, a hint of what the original scorers looked at."
+  },
+  {
+   "name": "Pattern learning & impulsivity (Lava)",
+   "suggestion": "deaths per phase cycle, deaths caused by standing still vs. jumping (death without a preceding tap since the last change_phase = platform vanished under the player), tap rate, taps rejected (tap_position not followed by player_position), time to reach the far edge, anticipation (taps shortly before change_phase)."
+  },
+  {
+   "name": "Persistence (Fishing)",
+   "suggestion": "reel count and timing relative to fish_phase swim/rest (reeling during swim raises tension), tension at failure, success vs. abort vs. failure, time to outcome."
+  },
+  {
+   "name": "Self-presentation / conformity (Avatar Booth)",
+   "suggestion": "final choices (last body_*/apparel per category before button_complete_confirm), number of changes per category, colour saturation/brightness from the r,g,b values, time spent per step, camera_angle use (inspecting the avatar), restarts (button_restart)."
+  },
+  {
+   "name": "Conformity in outfit choice (Castle)",
+   "suggestion": "CQ-04 value black / red / flamboyant and cancels (clothing_cancel) before clothing_confirm: conservative vs. conspicuous choice, indecision."
+  },
+  {
+   "name": "Completion / persistence",
+   "suggestion": "button_module_exit (abort) per module, progress_scene values reached, progress_game level, re-entries of a module."
+  }
+ ],
+ "unresolved": [
+  "Scenes for the Avatar Booth, Lava and Fishing are not in the APK (downloaded bundles), so which handler each button is wired to, prefab ids (CurrencyPickup.id, avatar item/pose ids actually offered) and whether Fishing was reachable at all in 2.0.3 could not be checked. The code paths themselves are recovered.",
+  "AV-13 / AV-18: the float arguments of GetRotationJSON at the reset sites are passed in FP registers the decompiler did not show; (0,0) is assumed.",
+  "MF-05 / LAVA-03 tap_position: the second coordinate is a local-space axis of the grid; whether it is local y or z was not verified (player_position was verified to be local x,z).",
+  "AV-09 gaze value range (LookAngleCtrl._value) not verified; likely a -1..1 direction.",
+  "CQ-10 LogEventDisplayQuest has no reference in code; could be dead or wired via a serialized UnityEvent in a bundle.",
+  "PlayerPrefs.Save after SaveQueue is an indirect call through a resolved-at-runtime pointer (icall); inferred.",
+  "Exact array/object whitespace of SimpleJSON output (', ' separators) is inferred from the SimpleJSON source pattern; it does not affect parsing. That every scalar is quoted IS recovered (JSONData.ToString).",
+  "Fishing end_scene reason branch (fish_escape/fish_break) is unreachable with the 2.0.3 callers.",
+  "Death events (MF-06, LAVA-05) carry no position or cause in this build although the method signatures take x, y (and jumped); confirmed in disassembly.",
+  "Coverage: call sites were found by grepping all 2,342 decompiled methods plus all ~1,200 compiler-generated methods (lambdas/coroutines) decompiled separately, and by Ghidra call references. Code that Ghidra never disassembled and that is outside both sets could in principle hide another call; none is expected.",
+  "Not EventLogger: AnalyticsWrapper (Mixpanel/Firebase) events such as Game_Module_Abort, Game_Minefield_Round (Round, Hint Count, Death Count, Duration), Game_Scene_Change, Game_Dialogue_Convo (Average Line/Response Duration) go to third-party analytics, not to the scoring server; they are out of scope but hint at the metrics the original team cared about."
+ ]
+}
