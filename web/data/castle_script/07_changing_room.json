@@ -1,0 +1,66 @@
+{
+  "id": "07_changing_room",
+  "title": "Something More Appropriate",
+  "unityScene": "Castle_ChangingRoom",
+  "heading": "INT. CASTLE — GUEST ROOM (OUTFIT SELECT)",
+  "music": ["Castle_Interior_Music"],
+  "setting": "Not a walkable world: a single fixed camera (FOV 60) on a screen of three outfits, each on a turning 3D avatar with a Select button. Header: \"Choose your outfit.\" (castle_clothing_instruction). Option A is plain black, B is red, C is flamboyant (purple cape, hat and necklace).",
+  "condition": "castle_waiting_complete set, ChangeClothes not done.",
+  "masterWhen": "YOU pick the plain outfit and stick with it",
+  "master": [
+    { "id": "open-note", "type": "note", "text": "A plain MonoBehaviour: no parameters_scene event, no conversations." },
+    { "id": "open-state", "type": "state", "text": "BeginQuest(ChangeClothes). selectedIndex = −1." },
+    { "id": "open-music", "type": "music", "cue": "Castle_Interior_Music", "text": "only if no music is playing: starts at volume 0 and fades to 1.0 over 1 s (inferred)" },
+    { "id": "open-hud", "type": "hud", "element": "CameraCanvas", "text": "\"Choose your outfit.\" and three Select buttons" },
+    { "id": "pick", "type": "action", "text": "YOU tap Select under Option A, the plain black outfit." },
+    { "id": "pick-sfx", "type": "sfx", "cue": "click" },
+    { "id": "pick-ev1", "type": "event", "eventType": "interact_ui", "value": "clothing_button_0", "text": "one EventLogger transaction with the next event" },
+    { "id": "pick-ev2", "type": "event", "eventType": "player_appearance_apparel", "value": "black", "aux": { "type": "outfit_color", "object_id": "castle_outfit" } },
+    { "id": "pick-confirm", "type": "hud", "element": "ConfirmPanel (options greyed out)", "text": "first pick, so Option A's own prompt: \"Are you sure? The King gets bored of people who don't show some personality.\" (castle_clothing_prompt_0). Buttons: \"I'll stick with this.\" / \"Maybe I'll try something else.\"" },
+    { "id": "confirm", "type": "action", "text": "YOU tap \"I'll stick with this.\"" },
+    { "id": "confirm-sfx", "type": "sfx", "cue": "click2" },
+    { "id": "confirm-ev", "type": "event", "eventType": "interact_ui", "value": "clothing_confirm" },
+    { "id": "confirm-state", "type": "state", "text": "castle_throne_clothing_index = 0; CompleteQuest(ChangeClothes). Music fades to 0 over 1 s (inferred)." },
+    { "id": "cut", "type": "transition", "toScene": "Castle_ThroneRoom" }
+  ],
+  "takes": [
+    {
+      "id": "07-B", "from": "master", "branchAt": "pick", "rejoinAt": "confirm",
+      "when": "YOU pick Option B, the red outfit",
+      "beats": [
+        { "id": "pick", "type": "action", "text": "YOU tap Select under Option B, the red outfit." },
+        { "id": "pick-sfx", "type": "sfx", "cue": "click" },
+        { "id": "pick-ev1", "type": "event", "eventType": "interact_ui", "value": "clothing_button_1" },
+        { "id": "pick-ev2", "type": "event", "eventType": "player_appearance_apparel", "value": "red", "aux": { "type": "outfit_color", "object_id": "castle_outfit" } },
+        { "id": "pick-confirm", "type": "hud", "element": "ConfirmPanel", "text": "\"Are you sure? The King's not fond of red these days.\" (castle_clothing_prompt_1)" },
+        { "id": "after", "type": "note", "text": "On confirm, castle_throne_clothing_index = 1." }
+      ]
+    },
+    {
+      "id": "07-C", "from": "master", "branchAt": "pick", "rejoinAt": "confirm",
+      "when": "YOU pick Option C, the flamboyant outfit",
+      "beats": [
+        { "id": "pick", "type": "action", "text": "YOU tap Select under Option C: cape, hat and necklace." },
+        { "id": "pick-sfx", "type": "sfx", "cue": "click" },
+        { "id": "pick-ev1", "type": "event", "eventType": "interact_ui", "value": "clothing_button_2" },
+        { "id": "pick-ev2", "type": "event", "eventType": "player_appearance_apparel", "value": "flamboyant", "aux": { "type": "outfit_color", "object_id": "castle_outfit" } },
+        { "id": "pick-confirm", "type": "hud", "element": "ConfirmPanel", "text": "\"Are you sure? The King doesn't like when people stand out more than he does.\" (castle_clothing_prompt_2)" },
+        { "id": "after", "type": "note", "text": "On confirm, castle_throne_clothing_index = 2." }
+      ]
+    },
+    {
+      "id": "07-D", "from": "master", "branchAt": "confirm", "rejoinAt": "confirm",
+      "when": "YOU have second thoughts and try something else (any number of times)",
+      "beats": [
+        { "id": "cancel", "type": "action", "text": "YOU tap \"Maybe I'll try something else.\"" },
+        { "id": "cancel-sfx", "type": "sfx", "cue": "click" },
+        { "id": "cancel-ev", "type": "event", "eventType": "interact_ui", "value": "clothing_cancel" },
+        { "id": "cancel-hud", "type": "hud", "element": "ConfirmPanel", "text": "closes; the options are tappable again" },
+        { "id": "repick", "type": "action", "text": "YOU tap Select on any outfit (the same one or another)." },
+        { "id": "repick-ev1", "type": "event", "eventType": "interact_ui", "value": "clothing_button_N", "text": "N = 0, 1 or 2" },
+        { "id": "repick-ev2", "type": "event", "eventType": "player_appearance_apparel", "value": "black | red | flamboyant", "aux": { "type": "outfit_color", "object_id": "castle_outfit" } },
+        { "id": "repick-confirm", "type": "hud", "element": "ConfirmPanel", "text": "every pick after the first shows the same line: \"Is that what you're wearing then?\" (castle_clothing_prompt_final)" }
+      ]
+    }
+  ]
+}

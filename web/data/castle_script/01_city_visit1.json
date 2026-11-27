@@ -1,0 +1,123 @@
+{
+  "id": "01_city_visit1",
+  "title": "The Warning",
+  "unityScene": "Castle_City",
+  "heading": "EXT. CASTLE CITY — STREETS BELOW THE CASTLE",
+  "music": ["Castle_ThroneRoom_Music", "Castle_Intro_Music", "Castle_City_Music"],
+  "setting": "A hillside medieval town. Cobbled streets climb from a small square toward the castle gate (NE, around x 61). Along the way: unmarked carts (20.7, 31.6), the new sign of the Stag Tavern (25.2, 37.2), a handsome library (14.8, 39.0) and a dark, creepy entry (7.4, 35.0). A CASTLE GUARD stands at the gate. SARAH waits far down the hill (24.1, 19.1, 15.5). The camera is a high three-quarter view (FOV 60, 8 m back, 30° down, 40° around).",
+  "condition": "Fresh start: no Castle quest is done yet (GameController.ToStartScene falls through to Castle_City with no entry point).",
+  "masterWhen": "the girl's warning, the gate guard, then into the pub; YOU answers bravely and names Sarah",
+  "master": [
+    { "id": "open-state", "type": "state", "text": "BeginQuest(GetGirlMessage). Input and world camera locked; quest panel hidden immediately." },
+    { "id": "open-ev1", "type": "event", "eventType": "parameters_scene", "value": {}, "text": "every scene entry" },
+    { "id": "open-ev2", "type": "event", "eventType": "progress_scene", "value": 0.0 },
+    { "id": "open-music", "type": "music", "cue": "Castle_ThroneRoom_Music", "text": "fades in to 1.0 over 0.8 s; the City controller returns the throne-room theme while the intro popups are up" },
+    { "id": "open-action", "type": "action", "text": "FADE IN. YOU stand in the little square at the bottom of town (12.92, 24.12, 31.02), facing west. Nothing moves yet." },
+    { "id": "pop1", "type": "hud", "element": "Modal_KingQuest", "text": "A crown icon. \"Castle Quest\" (module_title_castle). Button: \"Play\" (castle_button_play)." },
+    { "id": "pop2", "type": "hud", "element": "Onboarding/Message1 (over the dimmer)", "text": "\"Remember\" / \"In this game, there are no wrong choices.\" Button: \"Continue\"." },
+    { "id": "pop3", "type": "hud", "element": "Onboarding/Message2", "text": "\"Be your true self\" / \"Respond honestly and spontaneously, and have fun!\" Button: \"Sounds Good!\"." },
+    { "id": "intro-musicout", "type": "music", "cue": "fadeOut", "text": "the throne-room theme fades out (0.8 s); dimmer hides" },
+    { "id": "intro-music", "type": "music", "cue": "Castle_Intro_Music", "text": "plays once on Scene/IntroMusic, 0.5 s after the last popup closes" },
+    { "id": "intro-anim1", "type": "anim", "target": "Scene", "trigger": "Intro" },
+    { "id": "intro-anim2", "type": "anim", "target": "Main Camera", "trigger": "Intro", "text": "a scripted camera move through FixedCameraZone_Intro; when its Mecanim state ends the camera animator is disabled" },
+    { "id": "intro-walk", "type": "move", "who": "YOU", "to": "NavPoint_Player_Intro (−0.68, 23.98, 27.97)", "text": "Walking, not running. Leaving the Intro zone later swings the camera to 90° and drops the StairsBlocker obstacle." },
+    { "id": "intro-run", "type": "move", "who": "SARAH", "verb": "runs up the hill", "to": "NavPoint_Child_Intro (−1.99, 23.98, 27.24)", "text": "She skids to a stop right in front of you." },
+    { "id": "girl-ev", "type": "event", "eventType": "interact_npc", "value": "NPC_Child", "text": "fired by code when the child arrives, not by a tap" },
+    { "id": "girl-music", "type": "music", "cue": "Castle_City_Music", "text": "fades in under the conversation" },
+    { "id": "girl-1", "type": "say", "conv": "LittleGirl_Warning", "entries": [1, 18, 19, 15, 22, 23, 24, 25], "delivery": { "1": "out of breath", "19": "whispering", "22": "hands up" } },
+    { "id": "girl-choice", "type": "choice", "conv": "LittleGirl_Warning", "options": [26, 27], "picked": 26 },
+    { "id": "girl-2", "type": "say", "conv": "LittleGirl_Warning", "entries": [28], "delivery": { "28": "chin up" } },
+    { "id": "girl-3", "type": "say", "conv": "LittleGirl_Warning", "entries": [31, 7], "delivery": { "7": "pressing a small dagger into your hand" } },
+    { "id": "girl-end-state", "type": "state", "text": "CompleteQuest(GetGirlMessage); BeginQuest(GetGuardRequest). Talk_LittleGirl_Warning off; Talk_CastleGuard_NoEntry on." },
+    { "id": "girl-dagger", "type": "hud", "element": "Inventory: dagger icon", "text": "appears bottom-right" },
+    { "id": "girl-quest", "type": "hud", "element": "Quest objective", "text": "\"Warn the King of danger.\" (castle_quest_warn_king)" },
+    { "id": "girl-quest-sfx", "type": "sfx", "cue": "QuestAccept" },
+    { "id": "girl-path", "type": "action", "text": "A glowing trail starts pulsing up the hill toward the castle gate (quest destination NavPoint_CastleGuard). SARAH slips away toward the library." },
+    { "id": "tut-walk", "type": "hud", "element": "Tutorial_Tap", "text": "\"TAP TO WALK\" / \"Tap where you want to walk.\" Dismissed by the first walk input; saves castle_tutorial_ack." },
+    { "id": "walk-up", "type": "action", "text": "YOU tap the street and walk uphill past the carts, the pub and the library. The camera hands off between the CityArea1, Library, Pub and Guard fixed zones." },
+    {
+      "id": "opt-investigate", "type": "optional", "label": "The carts (investigate tutorial)",
+      "text": "Walking into FixedCameraZone_InvestigateTutorial stops YOU in your tracks and shows the investigate tutorial until the carts are tapped.",
+      "beats": [
+        { "id": "inv-hud", "type": "hud", "element": "Tutorial_Investigate", "text": "\"Tap these icons to investigate objects.\" (camera blends to the zone over 0.75 s)" },
+        { "id": "inv-tap", "type": "action", "text": "YOU tap the magnifier over the carts." },
+        { "id": "inv-ev", "type": "event", "eventType": "interact_object", "value": "CastleCity_Carts" },
+        { "id": "inv-bark", "type": "bark", "conv": "CastleCity_Carts", "entries": [1] },
+        { "id": "inv-state", "type": "state", "text": "castle_tutorial_ack_investigate = 1; the tutorial trigger is disabled" }
+      ]
+    },
+    {
+      "id": "opt-looks", "type": "optional", "label": "Look around town (any order, any time in this scene)",
+      "beats": [
+        { "id": "look-pub-ev", "type": "event", "eventType": "interact_object", "value": "CastleCity_Pub", "text": "the pub sign" },
+        { "id": "look-pub", "type": "bark", "conv": "CastleCity_Pub", "entries": [1] },
+        { "id": "look-lib-ev", "type": "event", "eventType": "interact_object", "value": "CastleCity_Library", "text": "the library" },
+        { "id": "look-lib", "type": "bark", "conv": "CastleCity_Library", "entries": [1] },
+        { "id": "look-blood-ev", "type": "event", "eventType": "interact_object", "value": "CastleCity_Blood", "text": "the dark entry" },
+        { "id": "look-blood", "type": "bark", "conv": "CastleCity_Blood", "entries": [1] },
+        { "id": "look-door-ev", "type": "event", "eventType": "interact_object", "value": "CastleCity_CastleDoor", "text": "the castle door; Sequential bark: first tap, then second tap" },
+        { "id": "look-door", "type": "bark", "conv": "CastleCity_CastleDoor", "entries": [1, 2] }
+      ]
+    },
+    { "id": "gate-tut", "type": "hud", "element": "Tutorial_Talk", "text": "Entering Trigger_GuardTutorial: \"TAP TO TALK\" / \"Start a conversation with the guard.\" Hidden on exit; acknowledged (castle_tutorial_ack_convo) when the guard is tapped." },
+    { "id": "gate-tap", "type": "action", "text": "YOU tap the CASTLE GUARD. Input and the quest trail switch off for the conversation." },
+    { "id": "gate-ev", "type": "event", "eventType": "interact_npc", "value": "NPC_CastleGuard" },
+    { "id": "gate-cam", "type": "camera", "shot": "Closeup_Guard", "target": "NPC_CastleGuard", "blend": 0.5 },
+    { "id": "gate-1", "type": "say", "conv": "CastleGuard_NoEntry", "entries": [1, 7, 9], "hideSequence": true },
+    { "id": "gate-business", "type": "choice", "conv": "CastleGuard_NoEntry", "options": [10, 21], "picked": 10 },
+    { "id": "gate-2", "type": "say", "conv": "CastleGuard_NoEntry", "entries": [20], "delivery": { "20": "skeptical" } },
+    { "id": "gate-name", "type": "choice", "conv": "CastleGuard_NoEntry", "options": [22, 25, 26], "picked": 25 },
+    { "id": "gate-name-reply", "type": "say", "conv": "CastleGuard_NoEntry", "entries": [27] },
+    { "id": "gate-favour", "type": "say", "conv": "CastleGuard_NoEntry", "entries": [3, 17, 4, 18, 24, 5, 6] },
+    { "id": "gate-end-state", "type": "state", "text": "CompleteQuest(GetGuardRequest); BeginQuest(BarTalk). Portal_Pub, the library patron and his talk turn on." },
+    { "id": "gate-quest", "type": "hud", "element": "Quest objective", "text": "the old quest crosses out (QuestComplete), then \"Discover the name of the woman in blue.\" (castle_quest_gather_info) slides in (QuestAccept)" },
+    { "id": "gate-quest-sfx", "type": "sfx", "cue": "QuestComplete" },
+    { "id": "gate-quest-sfx2", "type": "sfx", "cue": "QuestAccept" },
+    { "id": "gate-path", "type": "action", "text": "The trail now runs back downhill to the door of the Stag Tavern." },
+    {
+      "id": "opt-librarian", "type": "optional", "label": "The library patron (only after the guard)",
+      "beats": [
+        { "id": "libp-ev", "type": "event", "eventType": "interact_npc", "value": "NPC_LibraryPatron1" },
+        { "id": "libp", "type": "say", "conv": "LibraryPatron_LibraryClosed", "entries": [1], "delivery": { "1": "barring the library door, apologetic" } }
+      ]
+    },
+    { "id": "pub-tap", "type": "action", "text": "YOU tap the tavern door (Portal_Pub, 25.43, 24.69, 37.47)." },
+    { "id": "pub-state", "type": "state", "text": "OnLeavingScene: CompleteQuest(GoToBar) (never begun; see CASTLE_SCENES §11.3). The intro music layer stops." },
+    { "id": "pub-music", "type": "music", "cue": "fadeOut" },
+    { "id": "pub-cut", "type": "transition", "toScene": "Castle_Bar", "text": "via the Loading screen" }
+  ],
+  "takes": [
+    {
+      "id": "01-B", "from": "master", "branchAt": "girl-choice", "rejoinAt": "girl-3",
+      "when": "YOU tell Sarah it's too dangerous for a kid",
+      "beats": [
+        { "id": "girl-choice", "type": "choice", "conv": "LittleGirl_Warning", "options": [26, 27], "picked": 27 },
+        { "id": "girl-2", "type": "say", "conv": "LittleGirl_Warning", "entries": [29], "delivery": { "29": "offended, hands on hips" } }
+      ]
+    },
+    {
+      "id": "01-C", "from": "master", "branchAt": "gate-business", "rejoinAt": "gate-name",
+      "when": "YOU keep it vague: \"I have urgent business with the King.\"",
+      "beats": [
+        { "id": "gate-business", "type": "choice", "conv": "CastleGuard_NoEntry", "options": [10, 21], "picked": 21 },
+        { "id": "gate-2", "type": "say", "conv": "CastleGuard_NoEntry", "entries": [19, 16, 30, 20] }
+      ]
+    },
+    {
+      "id": "01-D", "from": "master", "branchAt": "gate-name", "rejoinAt": "gate-favour",
+      "when": "YOU say you don't remember the girl's name",
+      "beats": [
+        { "id": "gate-name", "type": "choice", "conv": "CastleGuard_NoEntry", "options": [22, 25, 26], "picked": 22 },
+        { "id": "gate-name-reply", "type": "say", "conv": "CastleGuard_NoEntry", "entries": [28], "delivery": { "28": "flat" } }
+      ]
+    },
+    {
+      "id": "01-E", "from": "master", "branchAt": "gate-name", "rejoinAt": "gate-favour",
+      "when": "YOU give the wrong name, Elizabeth",
+      "beats": [
+        { "id": "gate-name", "type": "choice", "conv": "CastleGuard_NoEntry", "options": [22, 25, 26], "picked": 26 },
+        { "id": "gate-name-reply", "type": "say", "conv": "CastleGuard_NoEntry", "entries": [29] }
+      ]
+    }
+  ]
+}

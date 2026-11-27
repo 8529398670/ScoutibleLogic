@@ -1,0 +1,76 @@
+{
+  "id": "08_throne_room",
+  "title": "The King",
+  "unityScene": "Castle_ThroneRoom",
+  "heading": "INT. THRONE ROOM",
+  "music": ["Castle_ThroneRoom_Music"],
+  "setting": "A long hall up to a raised throne. THE KING (13.10, 1.98, 0.09) sits at the top of the steps, his DOG beside him. The CLERK (−4.34, 0.2, 2.5) stands off to one side as scenery. A key glints on a table to the left (0.27, 1.41, −8.74). YOU enter at the far end (−10.65, 0, 0) wearing the chosen outfit. Camera: FOV 60, close (5 m), 33° down, 90° around.",
+  "condition": "ChangeClothes done, WarnKing not done.",
+  "masterWhen": "YOU warn of poison, name the King's cousin, and offer your help",
+  "master": [
+    { "id": "open-ev", "type": "event", "eventType": "parameters_scene", "value": {} },
+    { "id": "open-outfit", "type": "action", "text": "YOU appear in the outfit saved as castle_throne_clothing_index: 0 = black cape (body .001), 1 = red cape (.002), 2 = purple cape, hat and necklace (.003)." },
+    { "id": "open-state", "type": "state", "text": "BeginQuest(WarnKing). Quest destination: KingLocation (12.23, 2.19, 0)." },
+    { "id": "open-music", "type": "music", "cue": "Castle_ThroneRoom_Music" },
+    { "id": "open-cam", "type": "camera", "shot": "FixedCameraZone (entrance)", "blend": 3 },
+    {
+      "id": "opt-looks", "type": "optional", "label": "On the way up",
+      "beats": [
+        { "id": "key-ev", "type": "event", "eventType": "interact_object", "value": "ThroneRoom_Key" },
+        { "id": "key", "type": "bark", "conv": "ThroneRoom_Key", "entries": [1] },
+        { "id": "key-note", "type": "note", "text": "The key does nothing." },
+        { "id": "dog-ev", "type": "event", "eventType": "interact_object", "value": "ThroneRoom_Dog" },
+        { "id": "dog", "type": "bark", "conv": "ThroneRoom_Dog", "entries": [1] }
+      ]
+    },
+    { "id": "walk", "type": "action", "text": "YOU walk the length of the hall and climb toward the throne." },
+    { "id": "walk-cam", "type": "camera", "shot": "FixedCameraZone (King)", "blend": 0 },
+    { "id": "king-ev", "type": "event", "eventType": "interact_npc", "value": "NPC_KING" },
+    { "id": "king-1", "type": "say", "conv": "King_DeliverMessage", "entries": [1, 2, 32, 33, 34, 15, 18, 19, 35], "delivery": { "1": "regal", "2": "bowing", "15": "after a glance at the clerk, lowering your voice" } },
+    { "id": "king-1-note", "type": "note", "text": "#32 (King), #33 (YOU) and #34 (King) exist only as menu text, so (by the ported Dialogue System rules, inferred) nothing shows: in play the King's greeting runs straight into \"Thank you for your trust. I bring terrible news.\" (the private-audience exchange is silent)." },
+    { "id": "king-what", "type": "choice", "conv": "King_DeliverMessage", "options": [20, 21, 22], "picked": 20 },
+    { "id": "king-2", "type": "say", "conv": "King_DeliverMessage", "entries": [23, 36] },
+    { "id": "king-who", "type": "choice", "conv": "King_DeliverMessage", "options": [24, 25, 26], "picked": 25 },
+    { "id": "king-who-reply", "type": "say", "conv": "King_DeliverMessage", "entries": [28, 29, 31], "delivery": { "28": "narrowing his eyes" } },
+    { "id": "king-3", "type": "say", "conv": "King_DeliverMessage", "entries": [30, 7, 8, 17], "delivery": { "30": "rising from the throne" } },
+    { "id": "king-end", "type": "choice", "conv": "King_DeliverMessage", "options": [9, 10], "picked": 9 },
+    { "id": "end-ev1", "type": "event", "eventType": "progress_scene", "value": 1.0, "text": "on the end of any conversation in this room" },
+    { "id": "end-ev2", "type": "event", "eventType": "progress_game", "value": "castle_complete", "text": "Progression.completedCastle" },
+    { "id": "end-state", "type": "state", "text": "Quest destination cleared; CompleteQuest(WarnKing); the quest panel plays its complete animation." },
+    { "id": "end-sfx", "type": "sfx", "cue": "QuestComplete" },
+    { "id": "end-music", "type": "music", "cue": "fadeOut" },
+    { "id": "end-cut", "type": "transition", "toScene": "Castle_Ending" }
+  ],
+  "takes": [
+    {
+      "id": "08-B", "from": "master", "branchAt": "king-what", "rejoinAt": "king-2",
+      "when": "YOU warn that the city guard may betray him",
+      "beats": [ { "id": "king-what", "type": "choice", "conv": "King_DeliverMessage", "options": [20, 21, 22], "picked": 21 } ]
+    },
+    {
+      "id": "08-C", "from": "master", "branchAt": "king-what", "rejoinAt": "king-2",
+      "when": "YOU admit you don't know what will happen, only that it's tonight",
+      "beats": [ { "id": "king-what", "type": "choice", "conv": "King_DeliverMessage", "options": [20, 21, 22], "picked": 22 } ]
+    },
+    {
+      "id": "08-D", "from": "master", "branchAt": "king-who", "rejoinAt": "king-3",
+      "when": "YOU accuse the Queen and the princess",
+      "beats": [
+        { "id": "king-who", "type": "choice", "conv": "King_DeliverMessage", "options": [24, 25, 26], "picked": 24 },
+        { "id": "king-who-reply", "type": "say", "conv": "King_DeliverMessage", "entries": [27, 29, 31], "delivery": { "27": "furious, half out of his seat" } }
+      ]
+    },
+    {
+      "id": "08-E", "from": "master", "branchAt": "king-who", "rejoinAt": "king-3",
+      "when": "YOU say you're not sure who else is involved (no evidence demanded)",
+      "beats": [
+        { "id": "king-who", "type": "choice", "conv": "King_DeliverMessage", "options": [24, 25, 26], "picked": 26 }
+      ]
+    },
+    {
+      "id": "08-F", "from": "master", "branchAt": "king-end", "rejoinAt": "end-ev1",
+      "when": "YOU vow to go to the library and get to the bottom of it",
+      "beats": [ { "id": "king-end", "type": "choice", "conv": "King_DeliverMessage", "options": [9, 10], "picked": 10 } ]
+    }
+  ]
+}

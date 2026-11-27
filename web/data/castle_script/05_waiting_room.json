@@ -1,0 +1,138 @@
+{
+  "id": "05_waiting_room",
+  "title": "The Attendant",
+  "unityScene": "Castle_WaitingRoom",
+  "heading": "INT. CASTLE — ANTECHAMBER",
+  "music": ["Castle_Interior_Music"],
+  "setting": "A narrow stone antechamber. YOU enter at the west end (−3.68, 0, 0.78). At the far end the ATTENDANT (4.61, 0, 0.89) talks at his FRIEND (5.90, 0, 0.11), who never gets a word in. A paper on a side table (−1.04, 1.10, 7.0). Camera: FOV 60, 8 m back, 30° down, 90° around.",
+  "condition": "castle_courtyard_complete set, InterruptAttendant not done.",
+  "masterWhen": "the patient path: YOU try every polite signal the menu offers, one visit at a time, before finally interrupting; then YOU plead",
+  "master": [
+    { "id": "open-ev", "type": "event", "eventType": "parameters_scene", "value": {} },
+    { "id": "open-state", "type": "state", "text": "BeginQuest(InterruptAttendant). The attendant's bark loop starts (Sequential bark history)." },
+    { "id": "open-music", "type": "music", "cue": "Castle_Interior_Music" },
+    { "id": "barks", "type": "bark", "conv": "Attendant_Interruption_Barks", "entries": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17], "delivery": { "5": "a clue: Minkleweed", "6": "a clue: a large dose is poison", "13": "a clue: the King's cousin found the doctor", "16": "outraged" } },
+    { "id": "barks-note", "type": "note", "text": "The barks run in the background for the whole scene, one after another (4 s each, each logs dialogue_bark), whether or not YOU are talking to the attendant. Attendant_Interrupt_BarkCount steps 0→16; after line 17 it is reset to 13, so lines 14–17 (the pantaloon rant) repeat until the attendant is interrupted." },
+    {
+      "id": "opt-note", "type": "optional", "label": "The paper on the table",
+      "beats": [
+        { "id": "note-ev", "type": "event", "eventType": "interact_object", "value": "WaitingRoom_Note" },
+        { "id": "note-bark", "type": "bark", "conv": "WaitingRoom_Note", "entries": [1] },
+        { "id": "note-note", "type": "note", "text": "Its onInteract also calls TryStartConversation on a null target, which does nothing." }
+      ]
+    },
+
+    { "id": "v1-tap", "type": "action", "text": "YOU walk up and tap the ATTENDANT. He holds up one finger without turning round." },
+    { "id": "v1-ev", "type": "event", "eventType": "interact_npc", "value": "NPC_Attendant" },
+    { "id": "v1", "type": "say", "conv": "Attendant_Interruption", "entries": [4] },
+    { "id": "v1-end", "type": "action", "text": "That's it — the conversation ends (AttendantLoopPosition 0 → 1). He keeps talking to his friend." },
+
+    { "id": "v2-tap", "type": "action", "text": "YOU tap him again." },
+    { "id": "v2-ev", "type": "event", "eventType": "interact_npc", "value": "NPC_Attendant" },
+    { "id": "v2", "type": "say", "conv": "Attendant_Interruption", "entries": [5], "delivery": { "5": "AttendantLoopPosition → 2" } },
+    { "id": "v2-choice", "type": "choice", "conv": "Attendant_Interruption", "options": [6, 7, 8], "picked": 7, "text": "menu at position 2" },
+
+    { "id": "v3-tap", "type": "action", "text": "The conversation ends. YOU tap him a third time." },
+    { "id": "v3-ev", "type": "event", "eventType": "interact_npc", "value": "NPC_Attendant" },
+    { "id": "v3", "type": "say", "conv": "Attendant_Interruption", "entries": [5], "delivery": { "5": "position → 3" } },
+    { "id": "v3-choice", "type": "choice", "conv": "Attendant_Interruption", "options": [6, 23, 8], "picked": 23, "text": "menu at position 3" },
+
+    { "id": "v4-tap", "type": "action", "text": "Nothing. YOU tap him a fourth time." },
+    { "id": "v4-ev", "type": "event", "eventType": "interact_npc", "value": "NPC_Attendant" },
+    { "id": "v4", "type": "say", "conv": "Attendant_Interruption", "entries": [5], "delivery": { "5": "position → 4" } },
+    { "id": "v4-choice", "type": "choice", "conv": "Attendant_Interruption", "options": [6, 24, 8], "picked": 24, "text": "menu at position 4" },
+
+    { "id": "v5-tap", "type": "action", "text": "Still nothing. A fifth tap." },
+    { "id": "v5-ev", "type": "event", "eventType": "interact_npc", "value": "NPC_Attendant" },
+    { "id": "v5", "type": "say", "conv": "Attendant_Interruption", "entries": [5], "delivery": { "5": "position → 5" } },
+    { "id": "v5-choice", "type": "choice", "conv": "Attendant_Interruption", "options": [6, 25, 8], "picked": 25, "text": "menu at position 5 and above" },
+
+    { "id": "v6-tap", "type": "action", "text": "Enough. YOU tap him once more." },
+    { "id": "v6-ev", "type": "event", "eventType": "interact_npc", "value": "NPC_Attendant" },
+    { "id": "v6", "type": "say", "conv": "Attendant_Interruption", "entries": [5], "delivery": { "5": "position → 6" } },
+    { "id": "v6-choice", "type": "choice", "conv": "Attendant_Interruption", "options": [6, 25, 8], "picked": 8 },
+
+    { "id": "int-1", "type": "say", "conv": "Attendant_Interruption", "entries": [12], "delivery": { "12": "turning at last, looking you up and down" } },
+    { "id": "int-c1", "type": "choice", "conv": "Attendant_Interruption", "options": [19, 20, 21], "picked": 21 },
+    { "id": "int-2", "type": "say", "conv": "Attendant_Interruption", "entries": [22] },
+    { "id": "int-c2", "type": "choice", "conv": "Attendant_Interruption", "options": [14, 15], "picked": 14 },
+    { "id": "int-3", "type": "say", "conv": "Attendant_Interruption", "entries": [17], "delivery": { "17": "sighing" } },
+
+    { "id": "end-state", "type": "state", "text": "Attendant_Interrupted is true: the bark loop stops; CompleteQuest(InterruptAttendant)." },
+    { "id": "end-note", "type": "note", "text": "This controller has no OnLeavingScene override, so the interior music keeps playing into the next scene." },
+    { "id": "end-cut", "type": "transition", "toScene": "Castle_WaitingRoom2" }
+  ],
+  "takes": [
+    {
+      "id": "05-B", "from": "master", "branchAt": "v2-choice", "rejoinAt": "int-1",
+      "when": "YOU interrupt at the first chance (visit 2)",
+      "beats": [ { "id": "v2-choice", "type": "choice", "conv": "Attendant_Interruption", "options": [6, 7, 8], "picked": 8 } ]
+    },
+    {
+      "id": "05-C", "from": "master", "branchAt": "v2-choice", "rejoinAt": "v3-tap",
+      "when": "YOU just wait (visit 2)",
+      "beats": [ { "id": "v2-choice", "type": "choice", "conv": "Attendant_Interruption", "options": [6, 7, 8], "picked": 6 } ]
+    },
+    {
+      "id": "05-D", "from": "master", "branchAt": "v3-choice", "rejoinAt": "int-1",
+      "when": "YOU interrupt on visit 3",
+      "beats": [ { "id": "v3-choice", "type": "choice", "conv": "Attendant_Interruption", "options": [6, 23, 8], "picked": 8 } ]
+    },
+    {
+      "id": "05-E", "from": "master", "branchAt": "v3-choice", "rejoinAt": "v4-tap",
+      "when": "YOU wait on visit 3",
+      "beats": [ { "id": "v3-choice", "type": "choice", "conv": "Attendant_Interruption", "options": [6, 23, 8], "picked": 6 } ]
+    },
+    {
+      "id": "05-F", "from": "master", "branchAt": "v4-choice", "rejoinAt": "int-1",
+      "when": "YOU interrupt on visit 4",
+      "beats": [ { "id": "v4-choice", "type": "choice", "conv": "Attendant_Interruption", "options": [6, 24, 8], "picked": 8 } ]
+    },
+    {
+      "id": "05-G", "from": "master", "branchAt": "v4-choice", "rejoinAt": "v5-tap",
+      "when": "YOU wait on visit 4",
+      "beats": [ { "id": "v4-choice", "type": "choice", "conv": "Attendant_Interruption", "options": [6, 24, 8], "picked": 6 } ]
+    },
+    {
+      "id": "05-H", "from": "master", "branchAt": "v5-choice", "rejoinAt": "int-1",
+      "when": "YOU interrupt on visit 5",
+      "beats": [ { "id": "v5-choice", "type": "choice", "conv": "Attendant_Interruption", "options": [6, 25, 8], "picked": 8 } ]
+    },
+    {
+      "id": "05-I", "from": "master", "branchAt": "v5-choice", "rejoinAt": "v6-tap",
+      "when": "YOU wait on visit 5",
+      "beats": [ { "id": "v5-choice", "type": "choice", "conv": "Attendant_Interruption", "options": [6, 25, 8], "picked": 6 } ]
+    },
+    {
+      "id": "05-J", "from": "master", "branchAt": "v6-choice", "rejoinAt": "v6-tap",
+      "when": "YOU keep waiting (visit 6 and later): the menu stays [Wait] / [Puppy Dog Eyes] / [Interrupt] forever",
+      "beats": [
+        { "id": "v6-choice", "type": "choice", "conv": "Attendant_Interruption", "options": [6, 25, 8], "picked": 6 },
+        { "id": "loop", "type": "note", "text": "Loops back to v6-tap. The scene only ends once YOU choose [Interrupt]." }
+      ]
+    },
+    {
+      "id": "05-K", "from": "master", "branchAt": "v6-choice", "rejoinAt": "v6-tap",
+      "when": "YOU try the puppy-dog eyes again",
+      "beats": [ { "id": "v6-choice", "type": "choice", "conv": "Attendant_Interruption", "options": [6, 25, 8], "picked": 25 } ]
+    },
+    {
+      "id": "05-L", "from": "master", "branchAt": "int-c1", "rejoinAt": "int-2",
+      "when": "YOU stay vague: the details would bore him",
+      "beats": [ { "id": "int-c1", "type": "choice", "conv": "Attendant_Interruption", "options": [19, 20, 21], "picked": 19 } ]
+    },
+    {
+      "id": "05-M", "from": "master", "branchAt": "int-c1", "rejoinAt": "int-2",
+      "when": "YOU take offence: \"What gall!\"",
+      "beats": [ { "id": "int-c1", "type": "choice", "conv": "Attendant_Interruption", "options": [19, 20, 21], "picked": 20, "delivery": { "20": "drawing yourself up" } } ]
+    },
+    {
+      "id": "05-N", "from": "master", "branchAt": "int-c2", "rejoinAt": "end-state",
+      "when": "YOU threaten him with the King's displeasure",
+      "beats": [
+        { "id": "int-c2", "type": "choice", "conv": "Attendant_Interruption", "options": [14, 15], "picked": 15 },
+        { "id": "int-3", "type": "say", "conv": "Attendant_Interruption", "entries": [18], "delivery": { "18": "waving you off toward the door" } }
+      ]
+    }
+  ]
+}

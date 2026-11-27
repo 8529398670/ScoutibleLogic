@@ -1,0 +1,519 @@
+{
+  "id": "04_courtyard",
+  "title": "The Courtyard",
+  "unityScene": "Castle_Courtyard",
+  "heading": "EXT. CASTLE COURTYARD",
+  "music": [
+    "Castle_Courtyard_Music"
+  ],
+  "setting": "A long walled courtyard inside the castle. YOU enter at the west end (14.6, 0.0, 51.6); the door to the keep is at the far east end (84.8, 2.1, 49.9). BARTRAM the beggar sits just off the path (74.0, 0.0, 47.0). Camera: FOV 60, 10 m back, 30° down, −15° around.",
+  "condition": "GainCourtyardAccess done.",
+  "masterWhen": "YOU stop for the beggar, give small change, refuse more, and run when he turns nasty",
+  "master": [
+    {
+      "id": "open-ev",
+      "type": "event",
+      "eventType": "parameters_scene",
+      "value": {}
+    },
+    {
+      "id": "open-state",
+      "type": "state",
+      "text": "BeginQuest(TraverseCourtyard). The beggar's talk is on (unless castle_interact_beggar was already set). Quest destination: the door."
+    },
+    {
+      "id": "open-music",
+      "type": "music",
+      "cue": "Castle_Courtyard_Music"
+    },
+    {
+      "id": "open-cam",
+      "type": "camera",
+      "shot": "FixedCameraZone (start)",
+      "blend": 2
+    },
+    {
+      "id": "open-guard",
+      "type": "move",
+      "who": "The CASTLE GUARD",
+      "to": "GuardEndpoint (78.51, 2.04, 52.09)",
+      "text": "He strides off ahead without waiting — so much for the tour."
+    },
+    {
+      "id": "open-walk",
+      "type": "action",
+      "text": "YOU follow the trail east across the courtyard."
+    },
+    {
+      "id": "beg-cam",
+      "type": "camera",
+      "shot": "FixedCameraZone_Beggar",
+      "blend": 0.5,
+      "text": "as YOU pass the beggar"
+    },
+    {
+      "id": "beg-tap",
+      "type": "action",
+      "text": "YOU tap BARTRAM. (He can be ignored entirely — see Take 04-SKIP.)"
+    },
+    {
+      "id": "beg-ev",
+      "type": "event",
+      "eventType": "interact_npc",
+      "value": "NPC_Beggar"
+    },
+    {
+      "id": "beg-1",
+      "type": "say",
+      "conv": "Beggar_Harass",
+      "entries": [
+        1
+      ],
+      "delivery": {
+        "1": "holding up a cup"
+      }
+    },
+    {
+      "id": "beg-give",
+      "type": "choice",
+      "conv": "Beggar_Harass",
+      "options": [
+        2,
+        3,
+        4
+      ],
+      "picked": 3
+    },
+    {
+      "id": "beg-more",
+      "type": "say",
+      "conv": "Beggar_Harass",
+      "entries": [
+        6
+      ],
+      "delivery": {
+        "6": "pocketing it fast"
+      }
+    },
+    {
+      "id": "beg-c2",
+      "type": "choice",
+      "conv": "Beggar_Harass",
+      "options": [
+        10,
+        11,
+        12
+      ],
+      "picked": 11
+    },
+    {
+      "id": "beg-push",
+      "type": "say",
+      "conv": "Beggar_Harass",
+      "entries": [
+        14
+      ],
+      "delivery": {
+        "14": "getting up, stepping closer"
+      }
+    },
+    {
+      "id": "beg-c3",
+      "type": "choice",
+      "conv": "Beggar_Harass",
+      "options": [
+        18,
+        19,
+        20
+      ],
+      "picked": 18
+    },
+    {
+      "id": "beg-force",
+      "type": "say",
+      "conv": "Beggar_Harass",
+      "entries": [
+        21
+      ],
+      "delivery": {
+        "21": "lunging"
+      }
+    },
+    {
+      "id": "beg-fight",
+      "type": "choice",
+      "conv": "Beggar_Harass",
+      "options": [
+        22,
+        23
+      ],
+      "picked": 23
+    },
+    {
+      "id": "beg-guard",
+      "type": "say",
+      "conv": "Beggar_Harass",
+      "entries": [
+        24,
+        26
+      ],
+      "delivery": {
+        "24": "arriving at a run"
+      }
+    },
+    {
+      "id": "beg-end",
+      "type": "state",
+      "text": "Beggar talk disabled; castle_interact_beggar = 1."
+    },
+    {
+      "id": "door-walk",
+      "type": "action",
+      "text": "YOU continue to the keep door. The camera blends to the door zone (1 s)."
+    },
+    {
+      "id": "door-tap",
+      "type": "action",
+      "text": "YOU tap the door (DoorInteraction)."
+    },
+    {
+      "id": "door-state",
+      "type": "state",
+      "text": "OnLeavingScene: music fades out; castle_courtyard_complete = 1; CompleteQuest(TraverseCourtyard) (saves all done quests)."
+    },
+    {
+      "id": "door-music",
+      "type": "music",
+      "cue": "fadeOut"
+    },
+    {
+      "id": "door-cut",
+      "type": "transition",
+      "toScene": "Castle_WaitingRoom"
+    }
+  ],
+  "takes": [
+    {
+      "id": "04-SKIP",
+      "from": "master",
+      "branchAt": "beg-tap",
+      "rejoinAt": "door-walk",
+      "when": "YOU walk past the beggar without tapping him",
+      "beats": [
+        {
+          "id": "beg-tap",
+          "type": "action",
+          "text": "YOU keep walking. BARTRAM watches you go. Nothing is logged; castle_interact_beggar stays unset."
+        }
+      ]
+    },
+    {
+      "id": "04-B",
+      "from": "master",
+      "branchAt": "beg-give",
+      "rejoinAt": "beg-force",
+      "when": "YOU refuse outright: \"No, sorry.\"",
+      "beats": [
+        {
+          "id": "beg-give",
+          "type": "choice",
+          "conv": "Beggar_Harass",
+          "options": [
+            2,
+            3,
+            4
+          ],
+          "picked": 2
+        },
+        {
+          "id": "beg-more",
+          "type": "say",
+          "conv": "Beggar_Harass",
+          "entries": [
+            5
+          ],
+          "delivery": {
+            "5": "pleading"
+          }
+        },
+        {
+          "id": "beg-c2",
+          "type": "choice",
+          "conv": "Beggar_Harass",
+          "options": [
+            7,
+            8,
+            9
+          ],
+          "picked": 8
+        },
+        {
+          "id": "beg-push",
+          "type": "say",
+          "conv": "Beggar_Harass",
+          "entries": [
+            13
+          ],
+          "delivery": {
+            "13": "angry now"
+          }
+        },
+        {
+          "id": "beg-c3",
+          "type": "choice",
+          "conv": "Beggar_Harass",
+          "options": [
+            15,
+            16,
+            17
+          ],
+          "picked": 15
+        }
+      ]
+    },
+    {
+      "id": "04-B1",
+      "from": "04-B",
+      "branchAt": "beg-c2",
+      "rejoinAt": "beg-push",
+      "when": "(after refusing) \"Please leave me alone, I don't have anything for you.\"",
+      "beats": [
+        {
+          "id": "beg-c2",
+          "type": "choice",
+          "conv": "Beggar_Harass",
+          "options": [
+            7,
+            8,
+            9
+          ],
+          "picked": 7
+        }
+      ]
+    },
+    {
+      "id": "04-B2",
+      "from": "04-B",
+      "branchAt": "beg-c2",
+      "rejoinAt": "beg-push",
+      "when": "(after refusing) \"Look, I'm not giving you any money, so leave me alone.\"",
+      "beats": [
+        {
+          "id": "beg-c2",
+          "type": "choice",
+          "conv": "Beggar_Harass",
+          "options": [
+            7,
+            8,
+            9
+          ],
+          "picked": 9
+        }
+      ]
+    },
+    {
+      "id": "04-B3",
+      "from": "04-B",
+      "branchAt": "beg-c3",
+      "rejoinAt": "beg-force",
+      "when": "(after refusing) \"You won't get my money.\"",
+      "beats": [
+        {
+          "id": "beg-c3",
+          "type": "choice",
+          "conv": "Beggar_Harass",
+          "options": [
+            15,
+            16,
+            17
+          ],
+          "picked": 16
+        }
+      ]
+    },
+    {
+      "id": "04-B4",
+      "from": "04-B",
+      "branchAt": "beg-c3",
+      "rejoinAt": "beg-force",
+      "when": "(after refusing) \"I'm not giving you anything. Try taking it if you dare.\"",
+      "beats": [
+        {
+          "id": "beg-c3",
+          "type": "choice",
+          "conv": "Beggar_Harass",
+          "options": [
+            15,
+            16,
+            17
+          ],
+          "picked": 17,
+          "delivery": {
+            "17": "squaring up"
+          }
+        }
+      ]
+    },
+    {
+      "id": "04-C",
+      "from": "master",
+      "branchAt": "beg-give",
+      "rejoinAt": "beg-more",
+      "when": "YOU give a whole gold coin",
+      "beats": [
+        {
+          "id": "beg-give",
+          "type": "choice",
+          "conv": "Beggar_Harass",
+          "options": [
+            2,
+            3,
+            4
+          ],
+          "picked": 4
+        }
+      ]
+    },
+    {
+      "id": "04-D",
+      "from": "master",
+      "branchAt": "beg-c2",
+      "rejoinAt": "beg-push",
+      "when": "(after giving) \"Please leave me alone, I don't have anything more for you.\"",
+      "beats": [
+        {
+          "id": "beg-c2",
+          "type": "choice",
+          "conv": "Beggar_Harass",
+          "options": [
+            10,
+            11,
+            12
+          ],
+          "picked": 10
+        }
+      ]
+    },
+    {
+      "id": "04-E",
+      "from": "master",
+      "branchAt": "beg-c2",
+      "rejoinAt": "beg-push",
+      "when": "(after giving) \"Look, I already gave you something, so leave me alone.\"",
+      "beats": [
+        {
+          "id": "beg-c2",
+          "type": "choice",
+          "conv": "Beggar_Harass",
+          "options": [
+            10,
+            11,
+            12
+          ],
+          "picked": 12
+        }
+      ]
+    },
+    {
+      "id": "04-F",
+      "from": "master",
+      "branchAt": "beg-c3",
+      "rejoinAt": "beg-force",
+      "when": "(after giving) \"You won't get any more of my money.\"",
+      "beats": [
+        {
+          "id": "beg-c3",
+          "type": "choice",
+          "conv": "Beggar_Harass",
+          "options": [
+            18,
+            19,
+            20
+          ],
+          "picked": 19
+        }
+      ]
+    },
+    {
+      "id": "04-G",
+      "from": "master",
+      "branchAt": "beg-c3",
+      "rejoinAt": "beg-force",
+      "when": "(after giving) \"I'm not giving you any more. Try taking it if you dare.\"",
+      "beats": [
+        {
+          "id": "beg-c3",
+          "type": "choice",
+          "conv": "Beggar_Harass",
+          "options": [
+            18,
+            19,
+            20
+          ],
+          "picked": 20
+        }
+      ]
+    },
+    {
+      "id": "04-H",
+      "from": "master",
+      "branchAt": "beg-fight",
+      "rejoinAt": "beg-guard",
+      "when": "YOU stand and fight",
+      "beats": [
+        {
+          "id": "beg-fight",
+          "type": "choice",
+          "conv": "Beggar_Harass",
+          "options": [
+            22,
+            23
+          ],
+          "picked": 22,
+          "delivery": {
+            "22": "fists up"
+          }
+        }
+      ]
+    },
+    {
+      "id": "04-V3",
+      "from": "master",
+      "branchAt": "beg-more",
+      "rejoinAt": "beg-end",
+      "when": "GameVariant == 3 and YOU give anything (small change or the gold coin)",
+      "beats": [
+        {
+          "id": "beg-more",
+          "type": "say",
+          "conv": "Beggar_Harass",
+          "entries": [
+            25
+          ],
+          "delivery": {
+            "25": "bowing his head"
+          }
+        },
+        {
+          "id": "v3-note",
+          "type": "note",
+          "text": "#6 is blocked by its condition (GameVariant ~= 3), so the beggar thanks you and the conversation ends. No escalation, no guard."
+        }
+      ]
+    },
+    {
+      "id": "04-V3B",
+      "from": "04-B",
+      "branchAt": "beg-more",
+      "rejoinAt": "beg-end",
+      "when": "GameVariant == 3 and YOU refuse",
+      "beats": [
+        {
+          "id": "beg-more",
+          "type": "action",
+          "text": "#5 is blocked by its condition (GameVariant ~= 3) and there is no other link: the conversation simply ends after \"No, sorry.\" BARTRAM shrugs."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "id": "03_city_visit2",
+  "title": "A Name for the Guard",
+  "unityScene": "Castle_City",
+  "heading": "EXT. CASTLE CITY — OUTSIDE THE STAG, THEN THE CASTLE GATE",
+  "music": ["Castle_City_Music"],
+  "setting": "The same streets, later. The girl, the library patron and the tavern door are gone from play; only the CASTLE GUARD at the gate matters now. The look objects are all still there.",
+  "condition": "BarTalk done (normally also castle_bar_complete). The scene is entered at EntryPoint_Bar from the tavern.",
+  "masterWhen": "YOU give the right name and accept the tour",
+  "master": [
+    { "id": "open-ev", "type": "event", "eventType": "parameters_scene", "value": {} },
+    { "id": "open-music", "type": "music", "cue": "Castle_City_Music" },
+    { "id": "open-action", "type": "action", "text": "The tavern door swings shut behind YOU. YOU stand at EntryPoint_Bar (25.29, 24.69, 38.02), facing down the street. The camera animator stays off; no intro." },
+    { "id": "open-state", "type": "state", "text": "Only Talk_CastleGuard_Entry is active. Quest destination: NavPoint_CastleGuard." },
+    { "id": "open-path", "type": "action", "text": "The trail pulses uphill to the gate." },
+    {
+      "id": "opt-looks", "type": "optional", "label": "Look around town (same barks as before)",
+      "text": "Pub sign, library, dark entry, carts and castle door are all still tappable; their barks continue their Sequential order (the castle door now says its second line if the first was heard).",
+      "beats": [
+        { "id": "look-door-ev", "type": "event", "eventType": "interact_object", "value": "CastleCity_CastleDoor" },
+        { "id": "look-door", "type": "bark", "conv": "CastleCity_CastleDoor", "entries": [2] }
+      ]
+    },
+    { "id": "gate-tap", "type": "action", "text": "YOU reach the gate and tap the CASTLE GUARD." },
+    { "id": "gate-ev", "type": "event", "eventType": "interact_npc", "value": "NPC_CastleGuard" },
+    { "id": "gate-cam", "type": "camera", "shot": "Closeup_Guard", "target": "NPC_CastleGuard", "blend": 0.5 },
+    { "id": "gate-1", "type": "say", "conv": "CastleGuard_Entry", "entries": [1], "delivery": { "1": "brightening" }, "hideSequence": true },
+    { "id": "gate-name", "type": "choice", "conv": "CastleGuard_Entry", "options": [2, 19, 20], "picked": 2 },
+    { "id": "gate-reply", "type": "say", "conv": "CastleGuard_Entry", "entries": [21] },
+    { "id": "gate-2", "type": "say", "conv": "CastleGuard_Entry", "entries": [4, 15] },
+    { "id": "gate-tour", "type": "choice", "conv": "CastleGuard_Entry", "options": [16, 17, 18], "picked": 16 },
+    { "id": "gate-note", "type": "note", "text": "Any name works. The tour answer changes nothing later: the tour is interrupted in the courtyard whatever you said." },
+    { "id": "gate-state", "type": "state", "text": "CompleteQuest(GainCourtyardAccess). Quest destination cleared." },
+    { "id": "gate-quest", "type": "hud", "element": "Quest objective", "text": "\"Warn the King of danger.\" (castle_quest_warn_king)" },
+    { "id": "gate-sfx", "type": "sfx", "cue": "QuestComplete" },
+    { "id": "gate-sfx2", "type": "sfx", "cue": "QuestAccept" },
+    { "id": "gate-music", "type": "music", "cue": "fadeOut" },
+    { "id": "gate-cut", "type": "transition", "toScene": "Castle_Courtyard", "text": "the great door opens" }
+  ],
+  "takes": [
+    {
+      "id": "03-B", "from": "master", "branchAt": "gate-name", "rejoinAt": "gate-2",
+      "when": "YOU give a wrong name: Lady Madeline Bardot",
+      "beats": [
+        { "id": "gate-name", "type": "choice", "conv": "CastleGuard_Entry", "options": [2, 19, 20], "picked": 19 },
+        { "id": "gate-reply", "type": "say", "conv": "CastleGuard_Entry", "entries": [3], "delivery": { "3": "unsure, but too polite to say so" } }
+      ]
+    },
+    {
+      "id": "03-C", "from": "master", "branchAt": "gate-name", "rejoinAt": "gate-2",
+      "when": "YOU admit you only got a first name: Mandy",
+      "beats": [
+        { "id": "gate-name", "type": "choice", "conv": "CastleGuard_Entry", "options": [2, 19, 20], "picked": 20 },
+        { "id": "gate-reply", "type": "say", "conv": "CastleGuard_Entry", "entries": [3] }
+      ]
+    },
+    {
+      "id": "03-D", "from": "master", "branchAt": "gate-tour", "rejoinAt": "gate-note",
+      "when": "YOU ask to be shown around on the way",
+      "beats": [ { "id": "gate-tour", "type": "choice", "conv": "CastleGuard_Entry", "options": [16, 17, 18], "picked": 17 } ]
+    },
+    {
+      "id": "03-E", "from": "master", "branchAt": "gate-tour", "rejoinAt": "gate-note",
+      "when": "YOU politely decline the tour",
+      "beats": [ { "id": "gate-tour", "type": "choice", "conv": "CastleGuard_Entry", "options": [16, 17, 18], "picked": 18 } ]
+    }
+  ]
+}

@@ -1,0 +1,349 @@
+{
+  "id": "02_bar",
+  "title": "The Stag",
+  "unityScene": "Castle_Bar",
+  "heading": "INT. THE STAG TAVERN — NIGHT",
+  "music": ["Castle_Bar_Music", "Castle_Bar_Ambience@0.5"],
+  "setting": "A low-beamed tavern, warm and loud. A fireplace at the back (3.5, 11.7), a stag banner over the bar (−1.9, 7.4), heavy barrels at the foot of the stairs (5.3, 0.0). Eight PATRONS drink at tables and benches. The BARTENDER (NPC_BarPatron7) polishes mugs; an EX-GUARD (NPC_BarPatron9) broods in the corner (−4.8, 6.2); a DRUNK GUARD (NPC_BarGuard) sways near the door (4.6, −3.7). Camera: FOV 55, 8 m back, 35° down, facing straight in.",
+  "condition": "GoToBar done, BarTalk not yet done.",
+  "masterWhen": "five patrons in a row until one knows the woman's name; the drunk guard takes your drink on the way out",
+  "master": [
+    { "id": "open-ev", "type": "event", "eventType": "parameters_scene", "value": {} },
+    { "id": "open-music", "type": "music", "cue": "Castle_Bar_Music", "text": "fades in to 1.0 over 0.8 s" },
+    { "id": "open-amb", "type": "music", "cue": "Castle_Bar_Ambience@0.5", "text": "crowd ambience fades to 0.5 over 2.0 s" },
+    { "id": "open-action", "type": "action", "text": "YOU step in through the door (−0.12, 0.15, −5.27). The camera settles in FixedCameraZone_Begin. Laughter, clinking. The exit door behind you is not tappable yet; the bartender and the corner guy are off." },
+    { "id": "open-note", "type": "note", "text": "Every patron starts the same conversation, BarTalk. What they say depends only on Variable[\"BarPatronTalkCount\"] (talks so far), not on who you tap. Each patron can be talked to once (onInteract deactivates them; saved in castle_dialogue_disabled_interacts). Below, talks are shown with Patron1–5 for concreteness." },
+
+    { "id": "t0-tap", "type": "action", "text": "YOU tap a PATRON (say NPC_BarPatron1, swaying on a bench)." },
+    { "id": "t0-ev", "type": "event", "eventType": "interact_npc", "value": "NPC_BarPatron1", "text": "the actorName of whichever patron was tapped" },
+    { "id": "t0-1", "type": "say", "conv": "BarTalk", "entries": [29, 30, 31], "as": { "BarPatron": "FIRST PATRON" }, "delivery": { "29": "hiccuping" } },
+    { "id": "t0-choice", "type": "choice", "conv": "BarTalk", "options": [32, 33, 34], "picked": 32 },
+    { "id": "t0-2", "type": "say", "conv": "BarTalk", "entries": [36, 163, 40, 160], "as": { "BarPatron": "FIRST PATRON" }, "delivery": { "40": "leaning in" } },
+    { "id": "t0-end", "type": "state", "text": "#35 End Patron Dialogue: BarPatronTalkCount = 1. The patron's talk is disabled." },
+
+    { "id": "t1-tap", "type": "action", "text": "YOU tap a second PATRON (NPC_BarPatron2)." },
+    { "id": "t1-ev", "type": "event", "eventType": "interact_npc", "value": "NPC_BarPatron2" },
+    { "id": "t1-1", "type": "say", "conv": "BarTalk", "entries": [152, 52], "as": { "BarPatron": "SECOND PATRON" }, "delivery": { "52": "conspiratorial, nodding at the corner" } },
+    { "id": "t1-choice", "type": "choice", "conv": "BarTalk", "options": [53, 54], "picked": 53 },
+    { "id": "t1-2", "type": "say", "conv": "BarTalk", "entries": [55, 157, 158, 159], "as": { "BarPatron": "SECOND PATRON" } },
+    { "id": "t1-end", "type": "state", "text": "BarPatronTalkCount = 2." },
+
+    { "id": "t2-tap", "type": "action", "text": "YOU tap a third PATRON (NPC_BarPatron3). He is already glaring." },
+    { "id": "t2-ev", "type": "event", "eventType": "interact_npc", "value": "NPC_BarPatron3" },
+    { "id": "t2-1", "type": "say", "conv": "BarTalk", "entries": [62], "as": { "BarPatron": "THIRD PATRON" }, "delivery": { "62": "bristling" } },
+    { "id": "t2-choice", "type": "choice", "conv": "BarTalk", "options": [63, 64], "picked": 63 },
+    { "id": "t2-2", "type": "say", "conv": "BarTalk", "entries": [67], "as": { "BarPatron": "THIRD PATRON" } },
+    { "id": "t2-end", "type": "state", "text": "BarPatronTalkCount = 3." },
+
+    { "id": "t3-tap", "type": "action", "text": "YOU tap a fourth PATRON (NPC_BarPatron4), who lights up like you're an old friend." },
+    { "id": "t3-ev", "type": "event", "eventType": "interact_npc", "value": "NPC_BarPatron4" },
+    { "id": "t3-1", "type": "say", "conv": "BarTalk", "entries": [68], "as": { "BarPatron": "SAD PATRON" }, "delivery": { "68": "too loud" } },
+    { "id": "t3-c1", "type": "choice", "conv": "BarTalk", "options": [69, 70, 71], "picked": 69 },
+    { "id": "t3-2", "type": "say", "conv": "BarTalk", "entries": [72], "as": { "BarPatron": "SAD PATRON" } },
+    { "id": "t3-c2", "type": "choice", "conv": "BarTalk", "options": [74, 75, 76], "picked": 74 },
+    { "id": "t3-3", "type": "say", "conv": "BarTalk", "entries": [77], "as": { "BarPatron": "SAD PATRON" }, "delivery": { "77": "suddenly deflating" } },
+    { "id": "t3-c3", "type": "choice", "conv": "BarTalk", "options": [78, 79], "picked": 78 },
+    { "id": "t3-4", "type": "say", "conv": "BarTalk", "entries": [80], "as": { "BarPatron": "SAD PATRON" } },
+    { "id": "t3-c4", "type": "choice", "conv": "BarTalk", "options": [81, 82, 83], "picked": 81 },
+    { "id": "t3-5", "type": "say", "conv": "BarTalk", "entries": [84], "as": { "BarPatron": "SAD PATRON" } },
+    { "id": "t3-c5", "type": "choice", "conv": "BarTalk", "options": [85, 86], "picked": 85 },
+    { "id": "t3-6", "type": "say", "conv": "BarTalk", "entries": [87, 88], "as": { "BarPatron": "SAD PATRON" }, "delivery": { "88": "after a long pause" } },
+    { "id": "t3-c6", "type": "choice", "conv": "BarTalk", "options": [89, 90, 91], "picked": 91 },
+    { "id": "t3-7", "type": "say", "conv": "BarTalk", "entries": [92, 93, 94], "as": { "BarPatron": "SAD PATRON" } },
+    { "id": "t3-c7", "type": "choice", "conv": "BarTalk", "options": [95, 96, 97], "picked": 96 },
+    { "id": "t3-8", "type": "say", "conv": "BarTalk", "entries": [98, 99], "as": { "BarPatron": "SAD PATRON" }, "delivery": { "98": "beaming, arm around your shoulders" } },
+    { "id": "t3-end", "type": "state", "text": "BarPatronTalkCount = 4. The controller sees count 4: the mug icon shows and YOU now hold a mug (playerDrinkItem)." },
+    { "id": "t3-hud", "type": "hud", "element": "Inventory: mug icon", "text": "appears next to the dagger" },
+
+    { "id": "t4-tap", "type": "action", "text": "YOU tap a fifth PATRON (NPC_BarPatron5), a well-dressed woman nursing a small glass." },
+    { "id": "t4-ev", "type": "event", "eventType": "interact_npc", "value": "NPC_BarPatron5" },
+    { "id": "t4-1", "type": "say", "conv": "BarTalk", "entries": [100, 101, 102, 103, 104], "as": { "BarPatron": "WELL-DRESSED PATRON" }, "delivery": { "103": "lowering her voice" } },
+    { "id": "t4-end", "type": "state", "text": "BarPatronTalkCount = 5 → CompleteQuest(BarTalk); BeginQuest(GainCourtyardAccess). The fake exit door (the drunk guard), the corner guy and the bartender turn on." },
+    { "id": "t4-quest", "type": "hud", "element": "Quest objective", "text": "\"Tell the castle guard about the woman.\" (castle_quest_deliver_info)" },
+    { "id": "t4-sfx", "type": "sfx", "cue": "QuestComplete" },
+    { "id": "t4-sfx2", "type": "sfx", "cue": "QuestAccept" },
+    { "id": "t4-path", "type": "action", "text": "The quest trail now leads back to the door." },
+
+    {
+      "id": "opt-more", "type": "optional", "label": "The remaining patrons (only after the name is found)",
+      "text": "Three patrons are left. In talk order:",
+      "beats": [
+        { "id": "t5-ev", "type": "event", "eventType": "interact_npc", "value": "NPC_BarPatron6" },
+        { "id": "t5-1", "type": "say", "conv": "BarTalk", "entries": [105, 106, 107], "as": { "BarPatron": "SINGING PATRON" }, "delivery": { "107": "bellowing, mug raised" } },
+        { "id": "t5-choice", "type": "choice", "conv": "BarTalk", "options": [108, 109], "picked": 108 },
+        { "id": "t5-2", "type": "say", "conv": "BarTalk", "entries": [110, 111], "as": { "BarPatron": "SINGING PATRON" } },
+        { "id": "t5-end", "type": "state", "text": "BarPatronTalkCount = 6." },
+        { "id": "t6-ev", "type": "event", "eventType": "interact_npc", "value": "NPC_BarPatron8" },
+        { "id": "t6-1", "type": "say", "conv": "BarTalk", "entries": [153, 162, 113, 161], "as": { "BarPatron": "GOSSIPING PATRON" } },
+        { "id": "t6-choice", "type": "choice", "conv": "BarTalk", "options": [114, 115], "picked": 114 },
+        { "id": "t6-2", "type": "say", "conv": "BarTalk", "entries": [118], "as": { "BarPatron": "GOSSIPING PATRON" } },
+        { "id": "t6-end", "type": "state", "text": "BarPatronTalkCount = 7." },
+        { "id": "t7-ev", "type": "event", "eventType": "interact_npc", "value": "NPC_BarPatron10" },
+        { "id": "t7-1", "type": "say", "conv": "BarTalk", "entries": [123, 125], "as": { "BarPatron": "LAST PATRON" } },
+        { "id": "t7-end", "type": "state", "text": "BarPatronTalkCount = 8. Every patron is now spent." }
+      ]
+    },
+    {
+      "id": "opt-corner", "type": "optional", "label": "The ex-guard in the corner (after the name is found; once)",
+      "beats": [
+        { "id": "cg-ev", "type": "event", "eventType": "interact_npc", "value": "NPC_BarPatron9" },
+        { "id": "cg-1", "type": "say", "conv": "Bar_CornerGuy", "entries": [1], "delivery": { "1": "without looking up" } },
+        { "id": "cg-c1", "type": "choice", "conv": "Bar_CornerGuy", "options": [2, 3, 4], "picked": 3 },
+        { "id": "cg-2", "type": "say", "conv": "Bar_CornerGuy", "entries": [5] },
+        { "id": "cg-c2", "type": "choice", "conv": "Bar_CornerGuy", "options": [6, 7, 18], "picked": 6 },
+        { "id": "cg-3", "type": "say", "conv": "Bar_CornerGuy", "entries": [9, 14, 15, 16, 17], "delivery": { "15": "wistful", "16": "bitter" } },
+        { "id": "cg-c3", "type": "choice", "conv": "Bar_CornerGuy", "options": [12, 11], "picked": 12 },
+        { "id": "cg-4", "type": "say", "conv": "Bar_CornerGuy", "entries": [13] }
+      ]
+    },
+    {
+      "id": "opt-bartender", "type": "optional", "label": "The bartender (after the name is found; once)",
+      "beats": [
+        { "id": "bt-ev", "type": "event", "eventType": "interact_npc", "value": "NPC_BarPatron10", "text": "duplicate actorName: the bartender logs the same ID as patron 10" },
+        { "id": "bt-1", "type": "say", "conv": "Bartender", "entries": [147, 148, 149], "delivery": { "148": "auto-played: with Bartender_HauntedConvo false it is the only valid reply" } },
+        { "id": "bt-c1", "type": "choice", "conv": "Bartender", "options": [150, 151], "picked": 150 },
+        { "id": "bt-2", "type": "say", "conv": "Bartender", "entries": [129, 155], "delivery": { "155": "with a wink" } },
+        { "id": "bt-c2", "type": "choice", "conv": "Bartender", "options": [130, 132, 133], "picked": 132 },
+        { "id": "bt-3", "type": "say", "conv": "Bartender", "entries": [135, 156] },
+        { "id": "bt-c3", "type": "choice", "conv": "Bartender", "options": [136, 137], "picked": 136 },
+        { "id": "bt-4", "type": "say", "conv": "Bartender", "entries": [138, 157], "delivery": { "138": "slapping the counter", "157": "dramatic whisper" } },
+        { "id": "bt-c4", "type": "choice", "conv": "Bartender", "options": [139, 141], "picked": 139 },
+        { "id": "bt-5", "type": "say", "conv": "Bartender", "entries": [142, 145] }
+      ]
+    },
+    {
+      "id": "opt-looks", "type": "optional", "label": "Around the tavern (any time)",
+      "beats": [
+        { "id": "hic-ev", "type": "event", "eventType": "interact_npc", "value": "NPC_BarGuard", "text": "the drunk guard's own talk (TalkInteraction (1)); once" },
+        { "id": "hic", "type": "say", "conv": "BarGuard", "entries": [1] },
+        { "id": "stag-ev", "type": "event", "eventType": "interact_object", "value": "CastleBar_Stag" },
+        { "id": "stag", "type": "bark", "conv": "CastleBar_Stag", "entries": [1] },
+        { "id": "fire-ev", "type": "event", "eventType": "interact_object", "value": "CastleBar_Fireplace" },
+        { "id": "fire", "type": "bark", "conv": "CastleBar_Fireplace", "entries": [1] },
+        { "id": "stairs-ev", "type": "event", "eventType": "interact_object", "value": "CastleBar_Stairs" },
+        { "id": "stairs", "type": "bark", "conv": "CastleBar_Stairs", "entries": [1, 2] }
+      ]
+    },
+
+    { "id": "exit-tap", "type": "action", "text": "YOU head for the door. Before you reach the handle, the DRUNK GUARD lurches into your way (DoorInteractionFake is a TalkInteraction on NPC_BarGuard)." },
+    { "id": "exit-ev", "type": "event", "eventType": "interact_npc", "value": "NPC_BarGuard" },
+    { "id": "exit-1", "type": "say", "conv": "BarGuard_BuyYourDrink", "entries": [1, 2, 7], "delivery": { "1": "burping", "7": "eyeing your mug" } },
+    { "id": "exit-choice", "type": "choice", "conv": "BarGuard_BuyYourDrink", "options": [3, 4, 8], "picked": 3 },
+    { "id": "exit-2", "type": "say", "conv": "BarGuard_BuyYourDrink", "entries": [6], "delivery": { "6": "hugging the mug" } },
+    { "id": "exit-state", "type": "state", "text": "castle_bar_complete = 1. Mug icon hidden; YOU no longer hold the mug." },
+    { "id": "exit-music", "type": "music", "cue": "fadeOut" },
+    { "id": "exit-cut", "type": "transition", "toScene": "Castle_City", "entryPoint": "EntryPoint_Bar" }
+  ],
+  "takes": [
+    {
+      "id": "02-B", "from": "master", "branchAt": "t0-choice", "rejoinAt": "t0-end",
+      "when": "YOU brush off the first patron: \"Sorry, I'm in a rush. Maybe later?\" (the talk still counts)",
+      "beats": [
+        { "id": "t0-choice", "type": "choice", "conv": "BarTalk", "options": [32, 33, 34], "picked": 33 },
+        { "id": "t0-2", "type": "action", "text": "The patron shrugs and goes back to his ale. (#35 ends the talk.)" }
+      ]
+    },
+    {
+      "id": "02-C", "from": "master", "branchAt": "t0-choice", "rejoinAt": "t0-end",
+      "when": "YOU brush off the first patron: \"No thanks, gotta run.\"",
+      "beats": [
+        { "id": "t0-choice", "type": "choice", "conv": "BarTalk", "options": [32, 33, 34], "picked": 34 },
+        { "id": "t0-2", "type": "action", "text": "The patron shrugs and goes back to his ale." }
+      ]
+    },
+    {
+      "id": "02-D", "from": "master", "branchAt": "t1-choice", "rejoinAt": "t1-end",
+      "when": "YOU try to steer the second patron back to the woman (he tells the story anyway)",
+      "beats": [
+        { "id": "t1-choice", "type": "choice", "conv": "BarTalk", "options": [53, 54], "picked": 54 },
+        { "id": "t1-2", "type": "say", "conv": "BarTalk", "entries": [55, 157, 158, 159], "as": { "BarPatron": "SECOND PATRON" }, "delivery": { "55": "ignoring the question entirely" } }
+      ]
+    },
+    {
+      "id": "02-E", "from": "master", "branchAt": "t2-choice", "rejoinAt": "t2-end",
+      "when": "YOU tell the third patron the story had nothing to do with him",
+      "beats": [
+        { "id": "t2-choice", "type": "choice", "conv": "BarTalk", "options": [63, 64], "picked": 64 },
+        { "id": "t2-2", "type": "say", "conv": "BarTalk", "entries": [67], "as": { "BarPatron": "THIRD PATRON" }, "delivery": { "67": "not convinced" } }
+      ]
+    },
+    {
+      "id": "02-F", "from": "master", "branchAt": "t3-c1", "rejoinAt": "t3-c2",
+      "when": "YOU decline the drink: \"No thanks, that's ok.\"",
+      "beats": [
+        { "id": "t3-c1", "type": "choice", "conv": "BarTalk", "options": [69, 70, 71], "picked": 70 },
+        { "id": "t3-2", "type": "say", "conv": "BarTalk", "entries": [73, 72], "as": { "BarPatron": "SAD PATRON" }, "delivery": { "73": "already ordering it" } }
+      ]
+    },
+    {
+      "id": "02-G", "from": "master", "branchAt": "t3-c1", "rejoinAt": "t3-c2",
+      "when": "YOU cut to business: \"Just tell me if you've seen a woman in a blue dress.\"",
+      "beats": [
+        { "id": "t3-c1", "type": "choice", "conv": "BarTalk", "options": [69, 70, 71], "picked": 71 },
+        { "id": "t3-2", "type": "say", "conv": "BarTalk", "entries": [73, 72], "as": { "BarPatron": "SAD PATRON" } }
+      ]
+    },
+    {
+      "id": "02-H", "from": "master", "branchAt": "t3-c2", "rejoinAt": "t3-3",
+      "when": "YOU: \"I try to be.\"",
+      "beats": [ { "id": "t3-c2", "type": "choice", "conv": "BarTalk", "options": [74, 75, 76], "picked": 75 } ]
+    },
+    {
+      "id": "02-I", "from": "master", "branchAt": "t3-c2", "rejoinAt": "t3-3",
+      "when": "YOU: \"You know what? I *am* really great.\"",
+      "beats": [ { "id": "t3-c2", "type": "choice", "conv": "BarTalk", "options": [74, 75, 76], "picked": 76, "delivery": { "76": "puffing up" } } ]
+    },
+    {
+      "id": "02-J", "from": "master", "branchAt": "t3-c3", "rejoinAt": "t3-4",
+      "when": "YOU try to leave: \"Sorry to hear that, but I'm in a hurry.\" (he keeps going)",
+      "beats": [ { "id": "t3-c3", "type": "choice", "conv": "BarTalk", "options": [78, 79], "picked": 79 } ]
+    },
+    {
+      "id": "02-K", "from": "master", "branchAt": "t3-c4", "rejoinAt": "t3-5",
+      "when": "YOU try to leave again: \"That's terrible. I hate to say this but I really have to go.\"",
+      "beats": [ { "id": "t3-c4", "type": "choice", "conv": "BarTalk", "options": [81, 82, 83], "picked": 82 } ]
+    },
+    {
+      "id": "02-L", "from": "master", "branchAt": "t3-c4", "rejoinAt": "t3-5",
+      "when": "YOU, deadpan: \"I can see why.\"",
+      "beats": [ { "id": "t3-c4", "type": "choice", "conv": "BarTalk", "options": [81, 82, 83], "picked": 83, "delivery": { "83": "deadpan" } } ]
+    },
+    {
+      "id": "02-M", "from": "master", "branchAt": "t3-c5", "rejoinAt": "t3-6",
+      "when": "YOU: \"Um, I'm really sorry for you but...\"",
+      "beats": [ { "id": "t3-c5", "type": "choice", "conv": "BarTalk", "options": [85, 86], "picked": 86 } ]
+    },
+    {
+      "id": "02-N", "from": "master", "branchAt": "t3-c6", "rejoinAt": "t3-end",
+      "when": "YOU finally just leave mid-story ([Just Leave])",
+      "beats": [
+        { "id": "t3-c6", "type": "choice", "conv": "BarTalk", "options": [89, 90, 91], "picked": 89 },
+        { "id": "t3-7", "type": "action", "text": "YOU walk away while he is still talking. The talk ends (#35) and still counts — and the drink he bought you is still in your hand." }
+      ]
+    },
+    {
+      "id": "02-O", "from": "master", "branchAt": "t3-c6", "rejoinAt": "t3-7",
+      "when": "YOU offer farming advice",
+      "beats": [ { "id": "t3-c6", "type": "choice", "conv": "BarTalk", "options": [89, 90, 91], "picked": 90 } ]
+    },
+    {
+      "id": "02-P", "from": "master", "branchAt": "t3-c7", "rejoinAt": "t3-8",
+      "when": "YOU: \"Maybe you should join the priesthood?\"",
+      "beats": [ { "id": "t3-c7", "type": "choice", "conv": "BarTalk", "options": [95, 96, 97], "picked": 95 } ]
+    },
+    {
+      "id": "02-Q", "from": "master", "branchAt": "t3-c7", "rejoinAt": "t3-8",
+      "when": "YOU: \"Alright, dude, I have to run.\" (he calls you his best friend anyway)",
+      "beats": [ { "id": "t3-c7", "type": "choice", "conv": "BarTalk", "options": [95, 96, 97], "picked": 97 } ]
+    },
+    {
+      "id": "02-R", "from": "master", "branchAt": "t5-choice", "rejoinAt": "t5-2",
+      "when": "YOU run from the muffin song",
+      "beats": [ { "id": "t5-choice", "type": "choice", "conv": "BarTalk", "options": [108, 109], "picked": 109 } ]
+    },
+    {
+      "id": "02-S", "from": "master", "branchAt": "t6-choice", "rejoinAt": "t6-end",
+      "when": "YOU praise the Queen and Haskerville for improving the library",
+      "beats": [
+        { "id": "t6-choice", "type": "choice", "conv": "BarTalk", "options": [114, 115], "picked": 115 },
+        { "id": "t6-2", "type": "say", "conv": "BarTalk", "entries": [117], "as": { "BarPatron": "GOSSIPING PATRON" } }
+      ]
+    },
+    {
+      "id": "02-T", "from": "master", "branchAt": "cg-c1", "rejoinAt": "cg-2",
+      "when": "YOU tell the ex-guard: \"Yeah they are.\"",
+      "beats": [ { "id": "cg-c1", "type": "choice", "conv": "Bar_CornerGuy", "options": [2, 3, 4], "picked": 2 } ]
+    },
+    {
+      "id": "02-U", "from": "master", "branchAt": "cg-c1", "rejoinAt": "cg-2",
+      "when": "YOU tell the ex-guard: \"Nope.\"",
+      "beats": [ { "id": "cg-c1", "type": "choice", "conv": "Bar_CornerGuy", "options": [2, 3, 4], "picked": 4 } ]
+    },
+    {
+      "id": "02-V", "from": "master", "branchAt": "cg-c2", "rejoinAt": "cg-3",
+      "when": "YOU try to cheer him up",
+      "beats": [
+        { "id": "cg-c2", "type": "choice", "conv": "Bar_CornerGuy", "options": [6, 7, 18], "picked": 7 },
+        { "id": "cg-3a", "type": "say", "conv": "Bar_CornerGuy", "entries": [8] }
+      ]
+    },
+    {
+      "id": "02-W", "from": "master", "branchAt": "cg-c2", "rejoinAt": null,
+      "when": "YOU leave the ex-guard to his drink",
+      "beats": [
+        { "id": "cg-c2", "type": "choice", "conv": "Bar_CornerGuy", "options": [6, 7, 18], "picked": 18 },
+        { "id": "cg-3", "type": "action", "text": "The conversation ends. He stays slumped in the corner; his talk is spent." }
+      ]
+    },
+    {
+      "id": "02-X", "from": "master", "branchAt": "cg-c3", "rejoinAt": null,
+      "when": "YOU ask what kind of favours",
+      "beats": [
+        { "id": "cg-c3", "type": "choice", "conv": "Bar_CornerGuy", "options": [12, 11], "picked": 11 },
+        { "id": "cg-4", "type": "say", "conv": "Bar_CornerGuy", "entries": [10], "delivery": { "10": "clamming up" } }
+      ]
+    },
+    {
+      "id": "02-Y", "from": "master", "branchAt": "bt-c1", "rejoinAt": null,
+      "when": "YOU walk away from the bartender",
+      "beats": [
+        { "id": "bt-c1", "type": "choice", "conv": "Bartender", "options": [150, 151], "picked": 151 },
+        { "id": "bt-2", "type": "action", "text": "The bartender goes back to polishing. The ghost story is never told (Bartender_HauntedConvo stays false)." }
+      ]
+    },
+    {
+      "id": "02-BT2", "from": "master", "branchAt": "bt-1", "rejoinAt": null,
+      "when": "Bartender_HauntedConvo is already true: the Bar was reloaded after the ghost story (resume), so Start re-enabled the bartender (inferred; needs the Lua variable to survive the reload)",
+      "beats": [
+        { "id": "bt-1", "type": "say", "conv": "Bartender", "entries": [147, 154], "delivery": { "154": "auto-played: with Bartender_HauntedConvo true it is the only valid reply" } },
+        { "id": "bt-end", "type": "action", "text": "The conversation ends there; no ghost story the second time." }
+      ]
+    },
+    {
+      "id": "02-Z", "from": "master", "branchAt": "bt-c2", "rejoinAt": "bt-3",
+      "when": "YOU panic about the haunting",
+      "beats": [
+        { "id": "bt-c2", "type": "choice", "conv": "Bartender", "options": [130, 132, 133], "picked": 130 },
+        { "id": "bt-2b", "type": "say", "conv": "Bartender", "entries": [131, 134] }
+      ]
+    },
+    {
+      "id": "02-AA", "from": "master", "branchAt": "bt-c2", "rejoinAt": "bt-3",
+      "when": "YOU scoff: ghosts aren't real",
+      "beats": [ { "id": "bt-c2", "type": "choice", "conv": "Bartender", "options": [130, 132, 133], "picked": 133 } ]
+    },
+    {
+      "id": "02-AB", "from": "master", "branchAt": "bt-c3", "rejoinAt": "bt-4",
+      "when": "YOU joke about the venison",
+      "beats": [ { "id": "bt-c3", "type": "choice", "conv": "Bartender", "options": [136, 137], "picked": 137 } ]
+    },
+    {
+      "id": "02-AC", "from": "master", "branchAt": "bt-c4", "rejoinAt": null,
+      "when": "YOU just say \"Interesting.\"",
+      "beats": [ { "id": "bt-c4", "type": "choice", "conv": "Bartender", "options": [139, 141], "picked": 141 } ]
+    },
+    {
+      "id": "02-AD", "from": "master", "branchAt": "exit-choice", "rejoinAt": "exit-2",
+      "when": "YOU sell the drink for a gold piece",
+      "beats": [ { "id": "exit-choice", "type": "choice", "conv": "BarGuard_BuyYourDrink", "options": [3, 4, 8], "picked": 4 } ]
+    },
+    {
+      "id": "02-AE", "from": "master", "branchAt": "exit-choice", "rejoinAt": "exit-2",
+      "when": "YOU ask for a favour in return",
+      "beats": [
+        { "id": "exit-choice", "type": "choice", "conv": "BarGuard_BuyYourDrink", "options": [3, 4, 8], "picked": 8 },
+        { "id": "exit-note", "type": "note", "text": "This option has menu text only, so YOU say nothing on screen; the guard answers straight away." }
+      ]
+    },
+    {
+      "id": "02-V3", "from": "master", "branchAt": "t0-end", "rejoinAt": null,
+      "when": "GameVariant == 3 (ScoutibleUser.appVariant 3): the first patron is enough",
+      "beats": [
+        { "id": "t0-end", "type": "state", "text": "BarPatronTalkCount = 1. Variant 3: CompleteQuest(BarTalk); BeginQuest(GainCourtyardAccess); the REAL door (DoorInteractionReal) turns on." },
+        { "id": "v3-note", "type": "note", "text": "In variant 3 the controller does not update the quest text, set a quest destination, show the mug, or enable the drunk guard, bartender or corner guy. The other patrons stay tappable and say the count 1–4 lines (including 'Evelyn Stone') if YOU keep talking (inferred from the controller)." },
+        { "id": "v3-exit", "type": "action", "text": "YOU walk out through the door unchallenged." },
+        { "id": "v3-cut", "type": "transition", "toScene": "Castle_City", "entryPoint": "EntryPoint_Bar", "text": "SceneChangeInteraction; castle_bar_complete is NOT set on this path" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "id": "06_waiting_room2",
+  "title": "Don't Touch Anything",
+  "unityScene": "Castle_WaitingRoom2",
+  "heading": "INT. CASTLE — HALLWAY OUTSIDE THE KING'S QUARTERS",
+  "music": ["Castle_Interior_Music"],
+  "setting": "A long hallway hung with four portraits. The CLERK stands at the far east end (6.19, 0, 0.44), in front of the door to the King (7.21, −0.63, 0.41). Along the walls: a heavily locked door (−1.09, 5.61) and a bedroom door left slightly ajar (−1.14, −4.08). Behind the bedroom door, hidden at scene start, a side room: a bookshelf (2.83, −7.68), a fancy vase on a stand (−1.29, 1.19, −8.49) and a window (−4.09, −13.27). YOU enter at the west end (−6.92, 0, 0.5). Camera: FOV 60, 8 m back, 30° down, 90° around.",
+  "condition": "InterruptAttendant done, castle_waiting_complete not set.",
+  "masterWhen": "the curious path: YOU explore everything during the wait, read the note, break the vase, own up, and hand over the dagger",
+  "master": [
+    { "id": "open-ev", "type": "event", "eventType": "parameters_scene", "value": {} },
+    { "id": "open-state", "type": "state", "text": "BeginQuest(TalkToClerk). Side room contents hidden (ExecuteOnStart on SideRoomContents); BedroomDoor_Open and LockedDoor_Open inactive. Quest destination: the clerk." },
+    { "id": "open-music", "type": "music", "cue": "Castle_Interior_Music", "text": "only faded in if the music layer is not already playing (it usually is, carried over from the antechamber)" },
+    { "id": "open-cam", "type": "camera", "shot": "FixedCameraZone_Intro", "blend": 1.5, "text": "on exit it disables itself and enables _HallBack" },
+    { "id": "open-walk", "type": "action", "text": "YOU walk the length of the hall to the CLERK." },
+    { "id": "clerk-ev", "type": "event", "eventType": "interact_npc", "value": "NPC_Clerk", "text": "TalkStartInteraction" },
+    { "id": "clerk-start", "type": "say", "conv": "Clerk_StartWaiting", "entries": [1, 2, 3], "delivery": { "1": "peering at you over his spectacles", "3": "pointedly" } },
+    { "id": "wait-start", "type": "state", "text": "CompleteQuest(TalkToClerk); BeginQuest(JustWait). A 60.0 s timer starts. The clerk leaves (SetActive false, inferred). DoorToKing becomes tappable. Quest destination cleared." },
+    { "id": "wait-action", "type": "action", "text": "The CLERK slips through the door to the King. YOU are alone in the hallway. The wait cannot be skipped." },
+    {
+      "id": "opt-hall", "type": "optional", "label": "Explore during the 60-second wait (any order; YOU may also just stand still)",
+      "beats": [
+        { "id": "pic1-ev", "type": "event", "eventType": "interact_object", "value": "WaitingRoom_Picture1" },
+        { "id": "pic1", "type": "bark", "conv": "WaitingRoom_Picture1", "entries": [1] },
+        { "id": "pic2-ev", "type": "event", "eventType": "interact_object", "value": "WaitingRoom_Picture2" },
+        { "id": "pic2", "type": "bark", "conv": "WaitingRoom_Picture2", "entries": [1] },
+        { "id": "pic3-ev", "type": "event", "eventType": "interact_object", "value": "WaitingRoom_Picture3" },
+        { "id": "pic3", "type": "bark", "conv": "WaitingRoom_Picture3", "entries": [1] },
+        { "id": "pic4-ev", "type": "event", "eventType": "interact_object", "value": "WaitingRoom_Picture4" },
+        { "id": "pic4", "type": "bark", "conv": "WaitingRoom_Picture4", "entries": [1] },
+        { "id": "king-door-ev", "type": "event", "eventType": "interact_object", "value": "WaitingRoom_DoorToKing", "text": "only while the clerk is away" },
+        { "id": "king-door", "type": "bark", "conv": "WaitingRoom_DoorToKing", "entries": [1] },
+
+        { "id": "lock-ev", "type": "event", "eventType": "interact_object", "value": "WaitingRoom_LockedDoor" },
+        { "id": "lock-1", "type": "say", "conv": "WaitingRoom_LockedDoor", "entries": [1] },
+        { "id": "lock-choice", "type": "choice", "conv": "WaitingRoom_LockedDoor", "options": [2, 3], "picked": 2 },
+        { "id": "lock-2", "type": "say", "conv": "WaitingRoom_LockedDoor", "entries": [4], "delivery": { "4": "after rattling the lock" } },
+
+        { "id": "bed-ev", "type": "event", "eventType": "interact_object", "value": "WaitingRoom_BedroomDoor" },
+        { "id": "bed-1", "type": "say", "conv": "WaitingRoom_BedroomDoor", "entries": [1] },
+        { "id": "bed-choice", "type": "choice", "conv": "WaitingRoom_BedroomDoor", "options": [2, 3], "picked": 2 },
+        { "id": "bed-open", "type": "action", "text": "The door swings open. The camera can now find the side room (FixedCameraZone Bedroom): books, a vase, a window." },
+
+        { "id": "books-ev", "type": "event", "eventType": "interact_object", "value": "WaitingRoom_Books" },
+        { "id": "books-1", "type": "say", "conv": "WaitingRoom_Books", "entries": [1, 2] },
+        { "id": "books-choice", "type": "choice", "conv": "WaitingRoom_Books", "options": [4, 5], "picked": 4 },
+        { "id": "books-2", "type": "say", "conv": "WaitingRoom_Books", "entries": [3, 6], "delivery": { "3": "reading", "6": "aghast" } },
+
+        { "id": "window-ev", "type": "event", "eventType": "interact_object", "value": "WaitingRoom_Window" },
+        { "id": "window", "type": "bark", "conv": "WaitingRoom_Window", "entries": [1] },
+
+        { "id": "vase-ev", "type": "event", "eventType": "interact_object", "value": "WaitingRoom_Vase" },
+        { "id": "vase", "type": "say", "conv": "WaitingRoom_Vase", "entries": [1, 2, 3], "delivery": { "1": "reaching out", "3": "very quietly" } },
+        { "id": "vase-state", "type": "state", "text": "castle_interact_vase = 1; the vase is now the broken mesh and its indicator is gone." },
+
+        { "id": "bed2-ev", "type": "event", "eventType": "interact_object", "value": "WaitingRoom_BedroomDoor_Open", "text": "the open door's own indicator" },
+        { "id": "bed2-1", "type": "say", "conv": "WaitingRoom_BedroomDoor_Open", "entries": [3] },
+        { "id": "bed2-choice", "type": "choice", "conv": "WaitingRoom_BedroomDoor_Open", "options": [1, 2], "picked": 1, "text": "covering your tracks" }
+      ]
+    },
+    { "id": "wait-end", "type": "wait", "seconds": 60, "text": "The timer runs out." },
+    { "id": "clerk-back", "type": "state", "text": "CompleteQuest(JustWait). The clerk reappears at his post; DoorToKing turns off; TalkEndInteraction turns on and becomes the quest destination." },
+    { "id": "clerk-back-action", "type": "action", "text": "The CLERK steps back into the hallway and straightens his coat." },
+    { "id": "clerk2-ev", "type": "event", "eventType": "interact_npc", "value": "NPC_Clerk", "text": "TalkEndInteraction" },
+    { "id": "clerk2-1", "type": "say", "conv": "Clerk_DoneWaiting", "entries": [3], "delivery": { "3": "because WaitingRoom_BrokeVase is true; suspicious" } },
+    { "id": "clerk2-crash", "type": "choice", "conv": "Clerk_DoneWaiting", "options": [4, 5, 6], "picked": 6 },
+    { "id": "clerk2-reply", "type": "say", "conv": "Clerk_DoneWaiting", "entries": [7], "delivery": { "7": "tight-lipped" } },
+    { "id": "clerk2-2", "type": "say", "conv": "Clerk_DoneWaiting", "entries": [12, 19, 15] },
+    { "id": "clerk2-dagger", "type": "choice", "conv": "Clerk_DoneWaiting", "options": [13, 14, 17], "picked": 13 },
+    { "id": "clerk2-dagger-hud", "type": "hud", "element": "Inventory: dagger icon", "text": "LostDagger is true: the dagger icon hides" },
+    { "id": "clerk2-dagger-sfx", "type": "sfx", "cue": "DaggerEquip" },
+    { "id": "clerk2-3", "type": "say", "conv": "Clerk_DoneWaiting", "entries": [9, 18, 10, 11] },
+    { "id": "end-state", "type": "state", "text": "castle_waiting_complete = 1. Quest destination cleared; the dagger HUD stays hidden if lost." },
+    { "id": "end-cut", "type": "transition", "toScene": "Castle_ChangingRoom" }
+  ],
+  "takes": [
+    {
+      "id": "06-B", "from": "master", "branchAt": "lock-choice", "rejoinAt": "bed-ev",
+      "when": "YOU leave the locked door alone",
+      "beats": [ { "id": "lock-choice", "type": "choice", "conv": "WaitingRoom_LockedDoor", "options": [2, 3], "picked": 3 } ]
+    },
+    {
+      "id": "06-C", "from": "master", "branchAt": "bed-choice", "rejoinAt": "wait-end",
+      "when": "YOU walk away from the ajar bedroom door — the side room (books, vase, window) is never seen",
+      "beats": [
+        { "id": "bed-choice", "type": "choice", "conv": "WaitingRoom_BedroomDoor", "options": [2, 3], "picked": 3 },
+        { "id": "bed-note", "type": "note", "text": "The vase cannot break on this path, so the clerk plays Take 06-NV." }
+      ]
+    },
+    {
+      "id": "06-D", "from": "master", "branchAt": "books-choice", "rejoinAt": "window-ev",
+      "when": "YOU leave the note where it is",
+      "beats": [ { "id": "books-choice", "type": "choice", "conv": "WaitingRoom_Books", "options": [4, 5], "picked": 5 } ]
+    },
+    {
+      "id": "06-E", "from": "master", "branchAt": "bed2-choice", "rejoinAt": "wait-end",
+      "when": "YOU leave the bedroom door open",
+      "beats": [ { "id": "bed2-choice", "type": "choice", "conv": "WaitingRoom_BedroomDoor_Open", "options": [1, 2], "picked": 2 } ]
+    },
+    {
+      "id": "06-NV", "from": "master", "branchAt": "clerk2-1", "rejoinAt": "clerk2-dagger",
+      "when": "WaitingRoom_BrokeVase is false (the vase was never touched)",
+      "beats": [
+        { "id": "clerk2-1", "type": "say", "conv": "Clerk_DoneWaiting", "entries": [12, 19, 15], "delivery": { "12": "brisk; nothing seems amiss" } }
+      ]
+    },
+    {
+      "id": "06-F", "from": "master", "branchAt": "clerk2-crash", "rejoinAt": "clerk2-2",
+      "when": "YOU deny hearing anything",
+      "beats": [
+        { "id": "clerk2-crash", "type": "choice", "conv": "Clerk_DoneWaiting", "options": [4, 5, 6], "picked": 4, "delivery": { "4": "innocently" } },
+        { "id": "clerk2-reply", "type": "say", "conv": "Clerk_DoneWaiting", "entries": [16] }
+      ]
+    },
+    {
+      "id": "06-G", "from": "master", "branchAt": "clerk2-crash", "rejoinAt": "clerk2-2",
+      "when": "YOU blame a cat",
+      "beats": [
+        { "id": "clerk2-crash", "type": "choice", "conv": "Clerk_DoneWaiting", "options": [4, 5, 6], "picked": 5 },
+        { "id": "clerk2-reply", "type": "say", "conv": "Clerk_DoneWaiting", "entries": [8], "delivery": { "8": "rubbing his temples" } }
+      ]
+    },
+    {
+      "id": "06-H", "from": "master", "branchAt": "clerk2-dagger", "rejoinAt": "clerk2-3",
+      "when": "YOU say you have no weapons (the dagger stays hidden on you)",
+      "beats": [
+        { "id": "clerk2-dagger", "type": "choice", "conv": "Clerk_DoneWaiting", "options": [13, 14, 17], "picked": 14 },
+        { "id": "keep", "type": "note", "text": "LostDagger stays false: the dagger icon stays and there is no DaggerEquip sound." }
+      ]
+    },
+    {
+      "id": "06-I", "from": "master", "branchAt": "clerk2-dagger", "rejoinAt": "clerk2-3",
+      "when": "YOU say you don't have any daggers",
+      "beats": [
+        { "id": "clerk2-dagger", "type": "choice", "conv": "Clerk_DoneWaiting", "options": [13, 14, 17], "picked": 17 },
+        { "id": "keep", "type": "note", "text": "LostDagger stays false: the dagger icon stays." }
+      ]
+    }
+  ]
+}

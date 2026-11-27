@@ -1,0 +1,20 @@
+{
+  "id": "09_ending",
+  "title": "Quest Complete",
+  "unityScene": "Castle_Ending",
+  "heading": "TITLE CARD — QUEST COMPLETE",
+  "music": ["Castle_Bar_Music"],
+  "setting": "A dimmed painting of the castle (BackgroundImage_Castle), a crown, and one button.",
+  "condition": "WarnKing done.",
+  "master": [
+    { "id": "open-note", "type": "note", "text": "A plain MonoBehaviour: no parameters_scene event." },
+    { "id": "open-hud", "type": "hud", "element": "HUD", "text": "quest panel, dagger and mug icons hidden immediately" },
+    { "id": "open-music", "type": "music", "cue": "Castle_Bar_Music", "text": "the tavern tune, at full volume instantly and at pitch 2.0 — a sped-up, chipmunk victory jig (pitch inferred)" },
+    { "id": "card", "type": "hud", "element": "Canvas", "text": "\"QUEST COMPLETE!\" (castle_ending_header). Button: \"Nailed it! What's next?\" (castle_ending_button_exit)" },
+    { "id": "exit", "type": "action", "text": "YOU tap the button." },
+    { "id": "exit-ev", "type": "event", "eventType": "interact_ui", "value": "button_exit" },
+    { "id": "exit-state", "type": "state", "text": "GameController exit: the LostDagger observer is removed, quest states cleared, music pitch reset to 1.0, the GameController destroyed." },
+    { "id": "exit-cut", "type": "transition", "toScene": "module exit", "text": "back to the module hub (ShowStartScene). FADE OUT." }
+  ],
+  "takes": []
+}
