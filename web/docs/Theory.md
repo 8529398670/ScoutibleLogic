@@ -32,7 +32,7 @@ Castle Quest is a **situational judgement test** (SJT) wearing a costume. A clas
 Castle Quest fixes this in three ways:
 
 - **Reframing the stakes.** No one feels they are interviewing for a job while dealing with a drunk in a medieval pub. The fantasy setting removes the "what would HR want?" reflex. You can't easily fake a profile when you don't know which profile is being built.
-- **Disarming you up front.** The first two popups say *"In this game, there are no wrong choices"* and *"Be your true self. Respond honestly and spontaneously."* These target **social desirability bias**, the tendency to answer as the person you wish you were. The game then spends twenty minutes quietly testing whether you really are honest and spontaneous.
+- **Disarming you up front.** Right after the title card, two onboarding popups say *"In this game, there are no wrong choices"* and *"Be your true self"*, followed by *"Respond honestly and spontaneously, and have fun!"* These target **social desirability bias**, the tendency to answer as the person you wish you were. The game then spends the rest of the quest quietly testing whether you really are honest and spontaneous.
 - **Hiding the measurement.** In **stealth assessment**, the test is woven into play, so there are no questions to second-guess. A personality survey asks "Do you often lose patience waiting?" Castle Quest just makes you wait and logs how many times you tap.
 
 Each scene is a familiar workplace situation in disguise:
@@ -84,13 +84,13 @@ The game never says "well done for exploring". But the players who wait, look an
 
 - Wait longer for the attendant and you hear the barks about Minkleweed being poisonous, and that the King's cousin found the doctor.
 - Open the ajar door, check the books and read the note, and you learn there's *a large order of Minkleweed*.
-- Look out the window and you see the ex-guard with the princess.
+- Look out the window and you glimpse what may be the ex-guard with the princess.
 
 Then, in the throne room, the King asks what you've learned. Your answer shows **what you gathered and how you put it together**. Curiosity and patience are rewarded the way they are in real work: with better information, and so better judgement.
 
 ### Trick 5 — Engineered accidents (manufacturing a confession)
 
-The vase **always** breaks when you touch it. It isn't bad luck. The designers built a guaranteed mistake so they could ask you, a minute later, whether you'll own up. The dagger works the same way. Sarah *gives* you a weapon at the very start, so that much later an authority figure can ask whether you're carrying one. **The game plants the temptation an hour before it springs the test.**
+The vase **always** breaks when you touch it. It isn't bad luck. The designers built a guaranteed mistake so they could ask you, a minute later, whether you'll own up. The dagger works the same way. Sarah *gives* you a weapon at the very start, so that much later an authority figure can ask whether you're carrying one. **The game plants the temptation long before it springs the test.**
 
 ### Trick 6 — Low-stakes lies with an easy out
 
@@ -98,7 +98,7 @@ Over and over, the game offers an **honest answer, a tactful answer and an outri
 
 - The girl's name: *"I don't remember"* (honest), *"Sarah"* (true), *"Elizabeth"* (made up).
 - The woman's name: *"Evelyn Stone"* (true), *"Mandy, that's all I found"* (honest about the gap), *"Lady Madeline Bardot"* (confident fabrication).
-- The vase: apologise, *"I didn't hear anything"*, or blame a cat.
+- The vase: *"I didn't hear anything"*, blame a cat, or apologise.
 - The dagger: hand it over, or two different ways of denying you have one.
 - The ex-guard: *"Yeah they are"* (blunt truth), *"drunk ramblings"* (kind spin), *"Nope"* (lie).
 
@@ -133,6 +133,8 @@ Mapped onto established models, these are the traits the scenes most plausibly t
 | **Trust vs suspicion** | Charitable vs hostile interpretations | The library gossip, "Maybe it's a misunderstanding?", the King's family |
 | **Respect for autonomy** | Empowering others vs taking over | Sarah: "That's brave" vs "too dangerous for a kid" |
 
+The app's own UI names some constructs, even though the science page doesn't. Unlocking Castle Quest shows the tags **Creativity / Intelligence / Personality**, and the Minefield shows **Decisive / Intellectual / Perceptive**. Account creation says your decisions *"uncover your essential attributes, such as creativity, curiosity and grit"*. Grit is persistence toward long-term goals, and it fits the ladders (Trick 2) and the attendant wait.
+
 The result-screen text supports this map. **Team 8, "Maverick"**, is described as *"not easily swayed by social pressure or trends"* and *"willing to go against the grain"*, which is almost word for word the outfit test plus the King's closing choice. **Team 3, "Voyager"** (*Inquisitive, Diligent, Independent*), reads like the hallway explorer who heads off to the library alone.
 
 ---
@@ -148,9 +150,9 @@ The result-screen text supports this map. **Team 8, "Maverick"**, is described a
 | "That's really brave of you." | Respecting autonomy; encouraging; treats a child as capable. Affiliative warmth. |
 | "That's dangerous for a kid. I'll take care of it." | Protective, paternalistic, takes ownership. It's also a mild *control* move: you take over her plan. Sarah's offended reply makes the social cost visible. |
 
-Sarah then hands you **a dagger**: *"hide this on you, in case you run into trouble."* It seems like a gift. It's really a **planted variable** that pays off in Scene 6 (Trick 5). The game logs `LostDagger` on module exit, which shows how much it cares about this item.
+Sarah then hands you **a dagger**: *"hide this dagger on you, in case you run into trouble."* It seems like a gift. It's really a **planted variable** that pays off in Scene 6 (Trick 5). The game tracks it as `LostDagger` all the way to the end of the module. (The variable itself stays on the device. The server learns your answer from which dagger response you pick.)
 
-**Optional look-objects.** The carts, pub sign, library, *"dark entry [that] gives me the creeps"* and castle door. Tapping these costs time and earns nothing. Counting them is a baseline measure of **curiosity** before any social pressure begins. *(The dark entry's internal object ID is `CastleCity_Blood`. See §7.)*
+**Optional look-objects.** The carts, pub sign, library, *"dark entry [that] gives me the creeps"* and castle door. Tapping these costs time and earns nothing. Counting them is a baseline measure of **curiosity** before any social pressure begins. One exception: the **carts** are the investigate tutorial. Walking into that zone stops you until you tap them, so that tap is prompted, not chosen. Likewise, the first Sarah "interaction" is fired by code, the guard has a "TAP TO TALK" tutorial, and the first response menu appears under a "TAP your response below" overlay. Early signals in Scene 1 are partly **tutorial-driven**, and the first choice's response time is inflated. *(The dark entry's internal object ID is `CastleCity_Blood`. See §7.)*
 
 **The gate guard: transparency vs discretion.**
 
@@ -159,12 +161,16 @@ Sarah then hands you **a dagger**: *"hide this on you, in case you run into trou
 | "A girl heard about a plot on the King's life. I have to warn him!" | Open, direct, trusting. Shares the whole truth with a stranger in uniform. |
 | "I have urgent business with the King." | Guarded, discreet, need-to-know. Can read as prudent (you don't know who's in on it) or as reserved and strategic. Either way it's a different style of handling information. |
 
+The discretion can't be kept. The guard replies *"You'll have to be a bit more specific"*, and you are made to say *"A young girl came to me with some confidential information"*, which leads to the same name question. What's measured is the **first instinct**, not whether you can hold the line.
+
+The guard also introduces a theme that runs to the very end: **trustworthiness**. He weighs your story by Sarah's reputation (*"She's pretty trustworthy. Still, that sounds a bit farfetched"*), and the King closes with *"It is difficult to find trustworthy people."* The whole quest is a chain of strangers deciding whether to trust you, while the game decides whether you are worth trusting.
+
 **The name check: memory and honesty in one question.** *"What was her name?"* Sarah told you her name once, a minute ago.
 
 | Choice | Reads as |
 |---|---|
-| "Sarah." | Attentive, good recall, truthful. |
 | "I don't remember." | Honest about a gap. Low confabulation. The guard's flat *"Huh."* is the social price of honesty. |
+| "Sarah." | Attentive, good recall, truthful. |
 | "Elizabeth." | **Confabulation**: a confident wrong answer instead of admitting doubt. Could be careless recall or bluffing. In both cases it fills a gap with invention. |
 
 This sets up a pattern that repeats in Scene 3. A player who says "I don't remember" here and "Mandy, that's all I could find out" later is showing a **consistent** honesty-about-uncertainty trait. Consistency across scenes is how a game like this separates trait from noise.
@@ -202,6 +208,7 @@ Both end with *"Hmph, get out of here."* You're meant to learn that **some confl
 | Wife left | "Oh, my gosh." | "I really have to go." | **"I can see why."** |
 | Son ran away | "What?!" | "Um, I'm really sorry for you but…" | — |
 | Crops burned (forgot to water them) | "You've had a terrible year." | **[Just Leave]** | **"Reconsider your agricultural strategy."** |
+| Storm knocked his house over | *"Wow."* (forced, the only reply) | — | — |
 | King took his dog | "What rotten luck. I should buy you a drink." | "Alright, dude, I have to run." | **"Maybe join the priesthood?"** |
 
 What this ladder separates:
@@ -212,11 +219,11 @@ What this ladder separates:
 - **[Just Leave]** is the only rung where you can actually walk out mid-sentence. It's the most decisive and least polite exit.
 - **The final rung reverses the roles.** Buying *him* a drink means you spend your own resources on a stranger while the King's life is at stake. It's the most warmth-over-task option on the ladder.
 
-Note also: the drink he forces on you is the **mug that the drunk guard asks for later**. Kindness creates an object that tests generosity again a few minutes on.
+Note also: the drink he forces on you is the **mug that the drunk guard asks for later**. You get it however you treated him, even if you declined it or walked out. So the mug is something you were *given*, unasked, and the drunk guard then tests what you do with it.
 
-**Patron 5: the name.** *"Evelyn Stone… Lord Stone is very protective of his daughters, so be careful asking around."* This warning tests nothing directly. It plants **social risk**, which may shape how cautious you are next.
+**Patron 5: the name.** *"Ah, that's Evelyn Stone… Lord Stone is very protective of his daughters, so I would be careful asking around about her."* This warning tests nothing directly. It plants **social risk**, which may shape how cautious you are next.
 
-**After the name: the optional patrons.** Once the goal is complete, **everything else in the pub is purely optional**. Whether you keep chatting or head for the door is one of the cleanest measures in the game: **sociability and curiosity after the extrinsic motive is gone**.
+**After the name: the optional patrons.** Once the goal is complete, **everything else in the pub is optional**, except the drunk guard, who blocks the door and must be dealt with to leave. Whether you keep chatting or head for the door is one of the cleanest measures in the game: **sociability and curiosity after the extrinsic motive is gone**.
 
 - **The muffin man.** *"[Keep singing]"* vs *"[Run Away]"*. **Playfulness, disinhibition, willingness to look silly**: social extraversion in its purest form.
 - **The library gossip** (the Queen and Lord Haskerville are always at the library). *"Do you think they're plotting something?"* (**suspicious** reading, though Haskerville *is* the named conspirator) vs *"That's really great of them to improve the library"* (**charitable** reading; the patron undercuts it: commoners can't even go in). This is a **trust / hostile-attribution** item. It is also a reasoning item, because the player knows Haskerville is a suspect.
@@ -255,7 +262,7 @@ The ex-guard also carries two **clues**: he was accused of **stealing medicine**
 |---|---|
 | "Just take it for free, I'm not thirsty anyway." | **Generous, non-transactional.** |
 | "Sure. You can have it for a gold piece." | **Transactional**: profits from a gift. A small Honesty–Humility read (fairness, greed avoidance). |
-| "Sure - why don't you just owe me a favor?" | **Strategic social capital.** It's free now, with leverage banked for later. This is a networker's or politician's instinct, and the mildest flavour of Machiavellian thinking. Notably, he's a *guard*, and you're about to enter a castle. |
+| "Sure - why don't you just owe me a favor?" | (Menu text only: you say nothing on screen and the guard answers straight away.) **Strategic social capital.** It's free now, with leverage banked for later. This is a networker's or politician's instinct, and the mildest flavour of Machiavellian thinking. Notably, he's a *guard*, and you're about to enter a castle. |
 
 ---
 
@@ -289,7 +296,7 @@ The beggar is a **two-part test**: first **generosity**, then **assertiveness un
 | "Here, some small change for you." | Moderate, measured generosity. |
 | "Of course, here's a gold coin for you." | Lavish generosity. High prosociality, perhaps low caution. |
 
-**Part 3: the escalation ladder.** Whatever you gave, he demands more, then threatens, then lunges. At each rung you choose a **tone**:
+**Part 3: the escalation ladder.** Whatever you gave, he demands more, then threatens, then lunges (in the standard version; see §8 for variant 3, where he doesn't). At each rung you choose a **tone**:
 
 | Tone | Example lines | Reads as |
 |---|---|---|
@@ -323,15 +330,15 @@ What it produces:
 - **The interrupt visit (2, 3, 4, 5… or 20).** A continuous **patience vs urgency** number. Remember the stakes: the King dies *tonight*. Interrupting early is not "impatient" in a bad sense. It may be the *right* call. The game isn't scoring right vs wrong. It's placing you on a spectrum from **deferential** to **decisive**.
 - **Indirect vs direct communication.** Do you use the hints (foot tap, cough, puppy eyes) or just [Wait] silently? Hinters are trying to get attention **without the social cost of interrupting**. That's indirect assertiveness, and it's common in high-agreeableness people.
 - **Humour.** *[Death Cough]* and *[Puppy Dog Eyes]* are jokes. Picking them is playful.
-- **The clue payoff (Trick 4).** The attendant's background barks run on a timer. The longer you wait, the more you hear, and buried in the chatter are: **Minkleweed is in his daughter's medicine; too large a dose is highly poisonous; the King's cousin found the doctor.** Patient players learn the method and a suspect. Impatient players don't.
+- **The clue payoff (Trick 4).** The attendant's background barks run on a timer. The longer you wait, the more you hear, and buried in the chatter are: **Minkleweed is in his daughter's medicine; too large a dose is highly poisonous; the King's cousin found the doctor.** Patient players learn the method and a suspect. Impatient players don't. The timing is exact. Barks are 4 s each and start when you enter, so the Minkleweed lines play at about **16–24 s** and the cousin line at about **48–52 s**. The cousin line plays **only once**, and after it the loop repeats only the gold and pantaloons rant. A player who's been in the room for under a minute can't have heard it.
 
 **When he finally turns to you:** *"What business does a commoner like you have in the castle?"* This is a **status challenge**, an insult from a superior.
 
 | Choice | Reads as |
 |---|---|
-| "The guard let me in. Please, help me see the King!" | Transparent, deferential, pleads. |
 | "Er… I have business with the King! The details would likely bore you." | Evasive and discreet, with a little dig. |
 | "What gall! I have business with the King!" | **Indignant, status-defending.** Dominant reaction to disrespect. |
+| "The guard let me in. Please, help me see the King!" | Transparent, deferential, pleads. |
 
 Then: *"Please, I need to speak to him urgently"* (persuasion by sincerity) vs *"Are you ready to answer to the King after he hears my message?"* (**persuasion by threat**: leverage and intimidation). Same outcome. Very different styles of influence.
 
@@ -350,7 +357,7 @@ The room is a **graded ladder of transgression**, from innocent to clearly over 
 | 0 | Stand still and wait | Compliance; low curiosity *or* high rule-respect |
 | 1 | Look at the portraits | Harmless curiosity. Not "touching". |
 | 2 | Tap the door to the King → *"Should I wait until the clerk gets back?"* | Testing boundaries; the game voices your conscience for you |
-| 3 | **[Pick Lock]** on the heavily locked door | **Deliberate rule-breaking.** Picking a lock is not ambiguous. |
+| 3 | **[Pick Lock]** on the heavily locked door | **Deliberate rule-breaking.** Picking a lock is not ambiguous. It fails (*"Maybe if I had the key…"*), but the attempt is what's logged. |
 | 4 | **[Open Door]** on the ajar bedroom | Mild intrusion. It was already open… |
 | 5 | Read the book spines → **[Open Note]** | **Reading private material.** Also where the key evidence is. |
 | 6 | Look out the window | Harmless, and another clue |
@@ -359,15 +366,20 @@ The room is a **graded ladder of transgression**, from innocent to clearly over 
 
 This scene creates a real **dilemma between conscientiousness and openness**, and the designers made the dilemma honest: **rule-breaking pays.** The player who picks through the bedroom finds the Minkleweed order, the actual proof of a poisoning plot. The obedient player arrives at the King knowing less. In a real job, initiative that bends a rule sometimes saves the day. The game wants to know which way you lean when **duty and discovery point in opposite directions**.
 
-Closing the door afterwards is a small and telling act. No one asked you to. Doing it shows **awareness that you did something you shouldn't have**, and a wish to hide it.
+Closing the door afterwards is a small and telling act. No one asked you to. Doing it shows **awareness that you did something you shouldn't have**, and a wish to hide it. It also literally hides the evidence: closing the door hides the whole side room, **broken vase included**. So [Close Door] followed by *"I didn't hear anything"* is a two-step, coordinated cover-up.
+
+**Two complications the scene's framing hides:**
+
+- **The room isn't locked until the instruction.** The code never disables the portraits, the locked door or the ajar bedroom door, and you walk past both doors on the way to the clerk. You can open the side room, read the note and break the vase **before** he says "don't touch anything". Nothing switches off when he returns either, so you can keep exploring **while he stands there**. The real measure is *when* you explore relative to the instruction: before it (curious, not yet told), alone during the wait (breaking a rule unobserved), or in front of him (breaking it openly). The event log records the order, so the server can tell these apart.
+- **The game itself is telling you to snoop.** Throughout the quest the HUD shows a standing sub-objective: *"Find clues about the plot against the King."* The quest text that would have backed the clerk ("Wait for the clerk to return.") is never displayed. So the conflict here is not simply duty against curiosity. It's **an NPC's instruction against the game's own objective**: which authority do you follow, the person in the room or the mission?
 
 **The confession (the vase).** If you broke it, the clerk asks: *"Did I hear something crash? That wasn't Louise's heirloom vase, was it?"*
 
 | Choice | Reads as |
 |---|---|
-| "I greatly apologize. How can I compensate you?" | **Owns the mistake, offers restitution.** High Honesty–Humility and accountability. |
 | "I didn't hear anything." | **A direct lie** to an authority figure. |
 | "I saw a cat earlier…" | **Shifting blame**: a lie with a scapegoat, and a little comic flair. (*"Oh dear, not again."* The cat is apparently a known culprit, which makes the lie *believable*.) |
+| "I greatly apologize. How can I compensate you?" | **Owns the mistake, offers restitution.** High Honesty–Humility and accountability. |
 
 **The dagger.** *"There's a strict regulation about taking weapons into the throne room."*
 
@@ -407,7 +419,7 @@ The King never comments on your outfit. It changes your 3D model and nothing els
 
 This is the **reasoning and communication** finale: you present your case to the boss.
 
-**The silent request for privacy.** *"May we speak privately? This is news for your ears alone."* It shows as menu text only, so it plays silently. The design intent is clearly **discretion**: you don't know who in the room can be trusted.
+**The silent request for privacy.** *"May we speak privately? This is news for your ears alone."* It shows as menu text only, so it plays silently. So do the King's own lines around it (*"…Pray tell."* and *"An eccentric request, but very well."*), which means in play his greeting runs straight into your *"Thank you for your trust"*, a slight non-sequitur. The design intent is still clearly **discretion**: you don't know who in the room can be trusted.
 
 **"What have you learned?"**
 
@@ -425,7 +437,9 @@ This is the **reasoning and communication** finale: you present your case to the
 | "I think the Queen and your daughter may be involved as well!" | **High-risk accusation on thin evidence** (library visits; the princess with the ex-guard). Socially reckless: you're accusing the King's family to his face. He's furious. |
 | "I'm not sure who else is involved!" | **Calibrated**: no claim beyond the evidence. Notably, *this is the only path where the King doesn't demand evidence*. |
 
-Then, when asked for evidence: *"Unfortunately not, Your Highness."* Everyone admits it. The game forces **epistemic honesty** at the end, and lets you notice that you were confident without proof.
+Then, when asked for evidence: *"Unfortunately not, Your Highness."* Everyone who named a suspect admits it. The game forces **epistemic honesty** at the end, and lets you notice that you were confident without proof. (The "not sure" path skips the question entirely: if you claimed nothing, there's nothing to prove.)
+
+Note too that **every** path, including "I'm not sure what's going to happen", is followed by the same scripted line: *"I know Lord Haskerville is involved."* So even the most cautious player names one suspect. That's fair, since it's the one thing Sarah witnessed. The calibration being measured is about what you add *beyond* that.
 
 This exchange is the payoff of the whole design. The King's questions measure **how you combine what you gathered**:
 
@@ -434,6 +448,17 @@ This exchange is the payoff of the whole design. The King's questions measure **
 - A **bold speculator** says *guards* or *Queen and daughter*.
 
 And because the evidence was spread across optional, patience-gated and rule-breaking content, the answers are tied to your earlier behaviour too.
+
+**The server can check every answer against what you actually saw.** Every option is offered to everyone, but the event log shows which clues you were exposed to:
+
+| Answer | Supported by these logged events |
+|---|---|
+| Poison | Attendant barks 5–6 (Minkleweed), or reading the note in the books |
+| Cousin | Patron 1's succession gossip, the cousin's portrait, or attendant bark 13 |
+| Queen & daughter | The library gossip, or the window |
+| City guard | The ex-guard's story |
+
+That lets the game separate **inference** (you saw the clue and used it), **guessing** (you picked "poison" without ever seeing Minkleweed), and **replay knowledge**. One caveat: barks are logged whether or not you were reading them, so this records *exposure*, not attention.
 
 **The closing line: deference vs initiative.**
 
@@ -456,15 +481,18 @@ The choices are only half the data. The event stream ([DECOMPILED_FINDINGS §1](
 
 | Signal | Source event | What it can reveal |
 |---|---|---|
-| **Response latency** | `dialogue_convo` (subtitle shown) → `interact_dialogue` (choice picked) | Deliberation vs impulsivity. Long pauses before lie options may mark inner conflict. Fast "honest" answers vs slow ones are very different people. |
+| **Response latency** | Measured on the device: `interact_dialogue` carries the seconds from menu shown to tap | Deliberation vs impulsivity. Long pauses before lie options may mark inner conflict. Fast "honest" answers vs slow ones are very different people. |
 | **Reading speed** | Time between subtitles | Engagement, attention, possibly reading ability (a cognitive proxy). |
 | **Exploration breadth** | `interact_object` count and which objects | Curiosity, thoroughness. |
-| **Walk paths** | `player_position` streamed continuously | Direct to the goal vs wandering; did you detour toward the beggar or swing wide to avoid him? |
+| **Walk paths** | `player_position`, logged on every grid-cell change (City, Courtyard, both hallways, Throne Room; **not** the pub) | Direct to the goal vs wandering; did you detour toward the beggar or swing wide to avoid him? |
 | **Idle time** | Gaps in input during the 60 s wait | Did you stand still (compliant or calm) or explore every second (restless or curious)? |
 | **Order of actions** | Sequence of events | Lock first or portraits first? Read the note before or after breaking the vase? |
 | **Attempt counts** | Repeated taps, `clothing_cancel` cycles, attendant visits | Persistence, indecision, patience thresholds. |
-| **Quest panel / hint usage** | `animation_event quest_panel`, `button_hint` (Minefield) | Need for guidance vs self-direction. |
-| **Quitting** | `button_module_exit`, `app_stop` | Persistence, frustration tolerance. |
+| **Hint usage** | `button_hint` (Minefield). The Castle's `quest_panel` event exists but nothing calls it in 2.0.3 | Need for guidance vs self-direction. |
+| **Quitting** | `button_module_exit`, `app_stop` | Persistence, frustration tolerance. Not a clean signal: exit is a resumable suspend, since progress saves after every conversation. |
+| **Cross-module self-presentation** | `player_appearance_apparel`, the same event in the Avatar Booth and the castle outfit room | Whether your castle outfit matches the self you built in the Avatar Booth. |
+
+There's also a **second analytics channel**. Firebase receives a per-conversation summary (`Game_Dialogue_Convo`, with average line and response duration), plus `Game_Module_Abort`, `Game_Suspend` and `Game_Resume`.
 
 Two people can make **identical choices** and still produce very different fingerprints. One answers *"Sarah"* in 0.8 seconds; the other hovers for 6 seconds and nearly picks "I don't remember". One explores the hallway in a quick loop and returns to the door; the other methodically taps everything left to right. This is almost certainly where most of the "fingerprint" claim on the science page comes from.
 
@@ -480,7 +508,7 @@ The app receives only a team number. Here is a plausible reading of which in-gam
 | **2 Tycoon** | Focused, Full Throttle, Magnetic | Brushes off distractions, interrupts the attendant early, "owe me a favour", "Are you ready to answer to the King?", results over pleasantries. |
 | **3 Voyager** | Inquisitive, Diligent, Independent | Explores the whole hallway, reads the note, gets the poison + cousin answer, heads to the library alone. |
 | **4 Olympic** | Sharp, Industrious, Loyal | Accurate names, patient with the attendant, hands over the dagger, owns the vase, "let me know if I can help". |
-| **5 Zenith** | Logical, Assertive, Debater | Factual corrections ("His story had nothing to do with you"), sceptical ("Ghosts aren't real!"), "What gall!", evidence-driven answers to the King. |
+| **5 Zenith** | Logical, Assertive, Debator *(sic)* | Factual corrections ("His story had nothing to do with you"), sceptical ("Ghosts aren't real!"), "What gall!", evidence-driven answers to the King. |
 | **6 Justice** | Clever, Efficient, Charmer | Tactful spin ("drunk ramblings"), "show me around along the way", smooth persuasion, gives freely, defers to the team at the end. |
 | **7 Prodigy** | Erudite, Thinker, Contrarian | Deep exploration, pointed questions ("Why not call it The Reginald?"), sharp or contrarian picks, calibrated "not sure" answers. |
 | **8 Maverick** | Carefree, Free Spirit, Lone Wolf | Sticks with the first outfit (or the flamboyant one), picks the jokes (Death Cough, muffin man, priesthood), unbothered by status challenges, goes off to the library. |
@@ -504,15 +532,23 @@ Still, the clues are there, scattered across optional, patience-gated and rule-b
 | The King's cousin is **next in line** and has a bad reputation | Patron 1 | Say "Do tell" |
 | The King's son **died a year ago** (so the cousin became heir) | Hallway portrait | Explore during the wait |
 | The cousin *"looks vaguely angry"* | Hallway portrait | Explore |
-| The cousin **found the doctor / apothecary** for the attendant's daughter | Attendant barks | Wait long enough |
+| The cousin **found the "fine doctor"** for the attendant's daughter; separately, an **apothecary** is being paid a lot of gold | Attendant barks | Wait long enough |
 | The daughter's medicine contains **Minkleweed**; *"too large a dose is highly poisonous"* | Attendant barks | Wait long enough |
 | A **large order of Minkleweed**, hidden in a note in the books | Bedroom side room | Break the rules |
 | The ex-guard was accused by "a royal" of **stealing medicine** | Ex-guard | Optional, after the name |
 | The Queen and **Haskerville** are always at the library together | Gossiping patron | Optional |
-| The ex-guard is with the **princess** (window) | Bedroom window | Break the rules |
+| *"Is that the guy from the bar? With the **princess**?!"* | Bedroom window | Break the rules |
 | Wailing from the **alley between the pub and the library** | Bartender | Optional ghost story |
 | The "dark entry" in town gives you the creeps. Its internal ID is **`CastleCity_Blood`** | Look-object | Curiosity |
 | A heavily **locked door**; a **key** on a table in the throne room | Hallway; throne room | Explore (the key does nothing) |
+| *"The list for the King's dinner.."*, a paper in the attendant's room | Antechamber | Explore. It was apparently meant to open as a readable note (its conversation hook is empty). Next to *"a large order of Minkleweed"*, it points to **poison at tonight's dinner**. |
+| *"The cart's shipment is unmarked…"* | City carts | Tutorial (everyone sees it) |
+| *"The library is closed today"*, and *"commoners can't go in there anyway"* | Library patron (only during the pub phase); gossiping patron | Optional |
+| The ex-guard did favours for the princess *"Even if'n I didn't agree with it"*, and was thrown out *"just yesterday"* | Ex-guard; Patron 2 | Optional |
+| *"The King took a fancy to my dog"*; *"a portrait of several dogs"*; the King's own dog (`KingsDog`); a room full of porcelain dolls | Sad patron; hallway; throne room; last patron | Mixed |
+| The tavern *"just opened"*, the sign *"looks new"*, the ghost story *"has been popping up"* | Bartender; city sign | Optional |
+| The cousin is *"Lord of the neighboring city"* | Patron 1 | Say "Do tell" |
+| The attendant's daughter is *"our Elisabeth"* | Attendant bark | Wait |
 
 ### A reading of the plot
 
@@ -520,27 +556,33 @@ The most consistent theory the clues support:
 
 1. **The King's cousin wants the throne.** With the prince dead, he is next in line, and he has a reputation for it.
 2. **The method is poison: Minkleweed.** It's harmless in a medicinal dose and deadly in a large one. A *large order* has been stashed in a room right by the King's quarters.
-3. **The cousin controls the supply.** He's the one who connected the court with "such a fine doctor", the apothecary, who is very well paid (*"for the amount of gold he's been paid…"*). This gives the conspiracy access to Minkleweed in quantity, under medical cover.
+3. **The cousin controls the supply.** He's the one who connected the court with "such a fine doctor". If that doctor is the apothecary the attendant complains about (the barks don't say so outright, but they come in sequence), then he is also very well paid (*"for the amount of gold he's been paid…"*). This gives the conspiracy access to Minkleweed in quantity, under medical cover.
 4. **Haskerville is the inside man**, meeting at the library (with the Queen as a cover story, or as an accomplice; the game leaves this open).
-5. **The ex-guard is a scapegoat.** He was accused of *stealing medicine*, right when someone needed to explain missing Minkleweed. The princess, whom he served loyally, didn't defend him. Maybe she couldn't. Maybe she's involved. The window scene keeps the question alive.
-6. **The "dead" are watching.** The alley between the pub and the library, where the plotters met, has wailing and an object tagged *Blood*. Officially it's King Reginald's ghost. Perhaps something more recent happened there. *(speculative)*
+5. **The ex-guard is a scapegoat.** He was accused of *stealing medicine*, right when someone needed to explain missing Minkleweed. The princess, whom he served loyally, didn't defend him. Maybe she couldn't. Maybe she's involved. The window scene keeps the question alive. He admits doing favours for her *"even if'n I didn't agree with it"*, and he was thrown out *just yesterday*. One reading is that the "stolen" medicine was an errand he ran for the princess. *(speculative)*
+6. **The "dead" are watching.** The alley between the pub and the library, near where Sarah overheard the plotters, has wailing. Officially it's King Reginald's ghost from 100 years ago, but everything about the story is recent: the tavern *just opened*, its sign is new, and the tale *has been popping up* lately. Separately, the dark entry tagged *Blood* sits on the far (west) side of the library, not in that alley, so the two may not be the same place. Perhaps something more recent happened in town. *(speculative)*
+7. **The King takes what he likes.** He *"took a fancy to"* a poor man's dog, keeps a portrait of several dogs and a room of porcelain dolls, and has a dog beside the throne. It's a light touch, but it gives the plotters a motive beyond ambition: a King who isn't much loved. It also sets up a **memory check**: does the player connect the dog at the throne to the sad patron's story? *(speculative)*
+8. **Elisabeth / Elizabeth.** The fake name offered to the gate guard, "Elizabeth", echoes the attendant's daughter, "our Elisabeth". It's probably a coincidence of placeholder names, but it's worth noting.
 
 The **red herrings** are deliberate too. *"Some of the city guard may betray you"* leans on the ex-guard story. *"The Queen and your daughter"* leans on the library gossip and the window. Both feel like conclusions, but each rests on a single circumstantial clue. Picking them is a measurable **jump to conclusions**.
 
 Notice the elegant link: **the best answer to the King is only fully supported for players who were patient (attendant) or curious enough to bend the rules (bedroom note).** The game rewards the behaviours it measures, without ever telling you so.
 
-The throne-room key, the locked door and *"I shall go to the library"* all look like **hooks for a sequel module** that this build doesn't contain.
+The throne-room key, the locked door and *"I shall go to the library"* all look like **hooks for a sequel module** that this build doesn't contain. The scene even has a `LockedDoor_Open` object wired up with no dialogue behind it, so an openable locked door was planned and cut. Note the irony, though: the library is *closed today* and off-limits to commoners, so the "independent" ending heads for a door that's already shut.
 
 ---
 
 ## 8. Experiment variant 3: the control group
 
-The code has a server-assigned `GameVariant` (`ScoutibleUser.appVariant`). In **variant 3**:
+The code has a `GameVariant`, set from the user's account (`ScoutibleUser.appVariant`), presumably by the server. In **variant 3**:
 
-- The pub ends after **one** patron. There's no five-patron gauntlet, no sad patron, no drunk guard, no bartender or ex-guard.
+- The pub's exit opens after **one** patron, and the real door replaces the drunk guard. The other patrons, the sad patron included, are still there if you choose to keep talking, but none is required. The drunk guard's offer, the bartender and the ex-guard never appear.
 - The beggar **doesn't escalate**. Give anything and he says *"Thank you, kind soul"*. Refuse and he shrugs.
 
-This looks like an **A/B test** of the assessment itself. Variant 3 strips out the two longest pressure ladders. Comparing the two groups would tell Scoutible how much the long ladders actually add to prediction, or whether a **shorter, less stressful version** gives the same results with less player fatigue. It's also a way to check whether the escalation itself *changes* behaviour later in the game (e.g. are people less patient with the attendant after being harassed by the beggar?). *(speculative: purpose inferred from structure.)*
+**It may never actually run.** The API analysis ([specs/API.md](../../extracted/specs/API.md)) found that the server never sets `appVariant`, so in 2.0.3 it's always 0 (inferred). Variant 3 is probably dormant code: an experiment that was built but not switched on in this version.
+
+It also has a side effect on one question. In variant 3 you can leave the pub after patron 1, who *doesn't know* the woman's name. Yet the guard still offers "Lady Evelyn Stone" as an answer. A player who left early has no basis for any of the three names, so the question turns into a **pure bluff test**: admit you only half know ("Mandy, that's all I could find out"), or pick a confident name.
+
+This looks like an **A/B test** of the assessment itself. Variant 3 makes the pub gauntlet optional and removes the beggar's escalation entirely. A neat side effect: in variant 3, whether you still sit through the sad patron becomes a **pure** measure of voluntary sociability, because nothing makes you. Comparing the two groups would tell Scoutible how much the long ladders actually add to prediction, or whether a **shorter, less stressful version** gives the same results with less player fatigue. It's also a way to check whether the escalation itself *changes* behaviour later in the game (e.g. are people less patient with the attendant after being harassed by the beggar?). *(speculative: purpose inferred from structure.)*
 
 ---
 
@@ -552,8 +594,16 @@ It's worth being clear-eyed about what this kind of game can and can't do.
 - **Game behaviour isn't life behaviour.** Lying to a cartoon clerk about a cartoon vase is not lying to your manager. Many players pick the funniest or most interesting option *to see what happens*. That's curiosity about the game, not about castles. "No consequences" (Trick 1) makes choices purer, but also **lower-stakes**, and some people behave very differently when stakes are real.
 - **Replay contamination.** Once you know any name works and nothing matters, a second playthrough measures something different.
 - **Cultural loading.** Whether interrupting an elder is rude, whether sarcasm is warm or cruel, and whether handing your weapon to an official is wise or naive all vary by culture. The science page claims no disadvantage by gender, age or ethnicity, and gives no evidence.
+- **Rough edges in the data.** This build is clearly unfinished, which limits how much any single signal can be trusted:
+  - The bartender logs the same NPC ID as a patron (`NPC_BarPatron10`), so the two can't be told apart in the event stream.
+  - The ex-guard and most of the player's look-barks are attributed to the placeholder actor `LittleGirl`.
+  - The variable `Alert` is defined and never used.
+  - Several actor IDs were deleted.
+  - The attendant's silent friend has a talk interaction that leads nowhere.
+  - The courtyard quest has no description.
+  - The player code still carries fish, currency and hub fields from an older version of the game.
 - **Ambiguous items.** Several choices have more than one plausible meaning. Lying about the dagger could be dishonesty or loyalty to the mission. Skipping the beggar could be callous or simply focused. Single choices are weak. The design leans on **patterns across many choices plus timing**, which is the right approach, but it means no one answer "means" anything by itself.
-- **Consent and transparency.** The player is told *"there are no wrong choices"* while being continuously assessed for honesty, rule-following and conformity, with position tracking and timing included, for use in hiring. That's the nature of stealth assessment, and it's worth naming.
+- **Consent and transparency.** The player is told *"there are no wrong choices"* while being continuously assessed for honesty, rule-following and conformity, with position tracking and timing included, for use in hiring. That's the nature of stealth assessment, and it's worth naming. To be fair, account creation does tell players that their in-game decisions reveal attributes like creativity, curiosity and grit, and that nothing is shared with employers without consent. Players know they're being assessed in general. They aren't told *what* any given moment measures.
 
 ---
 
@@ -563,7 +613,7 @@ It's worth being clear-eyed about what this kind of game can and can't do.
 |---|---|---|
 | 1 | Sarah's plan | Brave → *autonomy-respecting*; Too dangerous → *protective / takes control* |
 | 2 | Guard: business | Plot → *transparent*; Urgent business → *discreet / guarded* |
-| 3 | Guard: girl's name | Sarah → *attentive*; Don't remember → *honest about doubt*; Elizabeth → *confabulates* |
+| 3 | Guard: girl's name | Don't remember → *honest about doubt*; Sarah → *attentive*; Elizabeth → *confabulates* |
 | 4 | Patron 1 | Do tell → *curious*; Rush, maybe later → *focused, polite*; Gotta run → *focused, curt* |
 | 5 | Patron 2 | Tell me more → *enjoys gossip*; Ask about the woman → *task-steering* |
 | 6 | Patron 3 | Misunderstanding → *de-escalates*; Nothing to do with you → *corrects facts* |
@@ -584,8 +634,8 @@ It's worth being clear-eyed about what this kind of game can and can't do.
 | 21 | Attendant: wait | Interrupt visit # → *patience ↔ decisiveness*; Hints → *indirect assertiveness*; Jokes → *playful* |
 | 22 | Attendant: "commoner" | Guard let me in → *deferential*; Details would bore you → *evasive*; What gall → *status-defending* |
 | 23 | Attendant: persuade | Please, urgent → *sincere appeal*; Answer to the King → *intimidation* |
-| 24 | Hallway, 60 s | Rung reached (portraits → lock → door → note → vase → close door) → *curiosity vs rule-following*; closing door → *concealment* |
-| 25 | Vase | Apologise → *accountable*; Didn't hear → *lies*; A cat → *deflects blame* |
+| 24 | Hallway, 60 s | Rung reached (portraits → lock → door → note → vase → close door) → *curiosity vs rule-following*; timing (before / during / in front of the clerk) → *unobserved vs open transgression*; closing door → *concealment* (hides the vase too) |
+| 25 | Vase | Didn't hear → *lies*; A cat → *deflects blame*; Apologise → *accountable* |
 | 26 | Dagger | Hand over → *compliant / transparent*; "As you can see…" → *polished deception*; "No daggers" → *blunt deception* |
 | 27 | Outfit | First pick → *self-presentation*; Switches → *conformity / need for approval*; Stick → *independence* |
 | 28 | King: what | Poison → *evidence-based*; Guards → *weak inference*; Not sure → *calibrated* |
