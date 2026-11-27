@@ -3,6 +3,7 @@ cd /d "%~dp0"
 if not exist .git git init -b master
 rem Large files (the APK) go through Git LFS; this sets up its upload hook (safe to repeat).
 git lfs install --local >nul
+git config lfs.locksverify true
 git config user.name "8529398670"
 git config user.email "banjo.kazooie.2955@gmail.com"
 
